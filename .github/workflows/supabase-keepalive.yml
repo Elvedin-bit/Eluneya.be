@@ -1,0 +1,30 @@
+# Houdt het Supabase-project (gratis abonnement) actief.
+# Supabase pauzeert een gratis project na ongeveer een week zonder activiteit;
+# dan werken inloggen, de agenda en de shop niet meer.
+# Deze taak doet elke dag één leesopdracht met de publieke (publishable) sleutel
+# uit site/assets/js/config.js. Er wordt niets gewijzigd.
+name: Supabase actief houden
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # elke dag om 06:17 UTC
+  workflow_dispatch: {}     # ook handmatig te starten via het tabblad Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Leesopdracht naar Supabase
+        env:
+          SUPABASE_URL: https://jdfcheqimbxffxldedey.supabase.co
+          SUPABASE_KEY: sb_publishable_CgzLJMXvMZmC_x7K7wEj5w_tX7SVtNI
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/services?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "Antwoord van Supabase: $code"
+          test "$code" = "200"
