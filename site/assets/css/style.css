@@ -217,9 +217,18 @@ p { text-wrap: pretty; }
 .mobile-menu .btn { margin-top: 12px; }
 .mobile-menu .menu-meta { margin-top: 18px; font-size: 13px; color: var(--text-soft); text-align: center; }
 
+/* Taalkeuze NL | EN */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; position: relative; z-index: 2; margin-left: auto; font-size: 11px; letter-spacing: .14em; }
+.lang-switch > * { display: inline-grid; place-items: center; min-width: 34px; min-height: 44px; padding-inline: 4px; }
+.lang-switch > span { font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.lang-switch a { opacity: .7; transition: opacity .2s ease; }
+.lang-switch a:hover, .lang-switch a:focus-visible { opacity: 1; }
+.lang-switch + .nav-cta, .lang-switch + .cart-link { margin-left: 0; }
+
 @media (min-width: 1000px) {
   .nav-links, .nav-cta { display: inline-flex; }
   .nav-toggle, .mobile-menu { display: none; }
+  .lang-switch { margin-left: 0; }
 }
 
 /* 6. Secties ----------------------------------------------------------------- */

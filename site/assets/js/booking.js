@@ -11,6 +11,11 @@
   var CFG = window.ELUNEYA_CONFIG || {};
   var DATA = window.ELUNEYA_DATA;
   var $ = function (id) { return document.getElementById(id); };
+  // Taal van de pagina (site/ = Nederlands, site/en/ = Engels). t('nl', 'en') kiest de juiste tekst.
+  var EN = /^en/i.test(document.documentElement.lang || '');
+  var LOCALE = EN ? 'en-GB' : 'nl-BE';
+  function t(nl, en) { return EN ? en : nl; }
+  function sName(s) { return (EN && s.nameEn) || s.name; }
 
   var form = $('booking-form');
   var unavailable = $('booking-unavailable');
@@ -39,7 +44,7 @@
   var RULES = DATA.rules;
   var CONTACT = DATA.contact;
   var WA = 'https://wa.me/' + CONTACT.whatsapp;
-  var DAY_SHORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+  var DAY_SHORT = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 
   var state = { offset: 0, date: null, slot: null, loading: false, loadError: false,
                 quote: null,     // prijsberekening van de server: { slug, list, discount, price, promotion }
@@ -58,9 +63,9 @@
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
   function weekStart(offset) { var t = startOfDay(new Date()); t.setDate(t.getDate() - ((t.getDay() + 6) % 7) + offset * 7); return t; }
-  function fmt(d, opts) { return d.toLocaleDateString('nl-BE', opts); }
-  function price(p) { return p === 0 ? 'gratis' : '€ ' + p.toFixed(2).replace('.', ','); }
-  function duration(m) { if (m < 60) { return m + ' min'; } var h = Math.floor(m / 60), r = m % 60; return h + 'u' + (r ? pad(r) : ''); }
+  function fmt(d, opts) { return d.toLocaleDateString(LOCALE, opts); }
+  function price(p) { return p === 0 ? t('gratis', 'free') : '€ ' + p.toFixed(2).replace('.', ','); }
+  function duration(m) { if (m < 60) { return m + ' min'; } var h = Math.floor(m / 60), r = m % 60; return h + t('u', 'h') + (r ? pad(r) : ''); }
   function currentService() { return SERVICES[el.service.value] || null; }
   function today() { return startOfDay(new Date()); }
   // Prijs na korting: komt altijd van de server (get_price_quote); zonder antwoord blijft de gewone prijs staan.
@@ -178,7 +183,7 @@
       var label = fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
       if (status !== 'open') {
         btn.disabled = true;
-        label += status === 'closed' ? ', gesloten' : status === 'full' ? ', volzet' : ', niet beschikbaar';
+        label += status === 'closed' ? t(', gesloten', ', closed') : status === 'full' ? t(', volzet', ', fully booked') : t(', niet beschikbaar', ', not available');
       }
       btn.setAttribute('aria-label', label);
       btn.innerHTML = '<span class="dname" aria-hidden="true">' + DAY_SHORT[d.getDay()] + '</span><span class="dnum" aria-hidden="true">' + d.getDate() + '</span>';
@@ -193,7 +198,7 @@
     p.textContent = text;
     if (withRetry) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'text-link'; b.textContent = 'Opnieuw proberen';
+      b.type = 'button'; b.className = 'text-link'; b.textContent = t('Opnieuw proberen', 'Try again');
       b.style.marginLeft = '6px';
       b.addEventListener('click', function () { loadWeek(true); });
       p.appendChild(b);
@@ -203,14 +208,14 @@
 
   function renderSlots() {
     var service = currentService();
-    if (!service) { slotNote('Kies eerst een behandeling.'); return; }
-    if (!state.date) { slotNote('Kies een dag om de vrije uren te zien.'); return; }
-    if (state.loadError) { slotNote('De vrije uren konden niet geladen worden.', true); return; }
-    if (state.loading || !bookedOn(ymd(state.date))) { slotNote('Vrije uren laden…'); return; }
+    if (!service) { slotNote(t('Kies eerst een behandeling.', 'Please choose a treatment first.')); return; }
+    if (!state.date) { slotNote(t('Kies een dag om de vrije uren te zien.', 'Choose a day to see the available times.')); return; }
+    if (state.loadError) { slotNote(t('De vrije uren konden niet geladen worden.', 'The available times could not be loaded.'), true); return; }
+    if (state.loading || !bookedOn(ymd(state.date))) { slotNote(t('Vrije uren laden…', 'Loading available times…')); return; }
 
     var slots = slotsFor(state.date, service);
     if (!slots.some(function (s) { return s.ok; })) {
-      slotNote('Op deze dag is er geen moment meer vrij voor deze behandeling. Kies een andere dag.');
+      slotNote(t('Op deze dag is er geen moment meer vrij voor deze behandeling. Kies een andere dag.', 'There is no time left on this day for this treatment. Please choose another day.'));
       return;
     }
     var frag = document.createDocumentFragment();
@@ -222,7 +227,7 @@
       btn.dataset.time = s.time;
       btn.disabled = !s.ok;
       btn.setAttribute('aria-pressed', s.time === state.slot ? 'true' : 'false');
-      if (!s.ok) { btn.setAttribute('aria-label', s.time + ', niet beschikbaar'); }
+      if (!s.ok) { btn.setAttribute('aria-label', s.time + t(', niet beschikbaar', ', not available')); }
       frag.appendChild(btn);
     });
     el.slots.replaceChildren(frag);
@@ -236,7 +241,7 @@
         var now = document.createElement('strong');
         now.className = 'promo-now'; now.textContent = price(q.price);
         el.serviceSummary.replaceChildren(document.createTextNode(lead), now,
-          document.createTextNode(' (normaal ' + price(q.list) + ')' + (q.promotion ? ' · Actie: ' + q.promotion : '')));
+          document.createTextNode(t(' (normaal ', ' (normally ') + price(q.list) + ')' + (q.promotion ? t(' · Actie: ', ' · Offer: ') + q.promotion : '')));
       } else {
         el.serviceSummary.textContent = lead + price(service.price);
       }
@@ -248,14 +253,14 @@
     if (service && state.date && state.slot) {
       el.summary.innerHTML = '';
       var strong = document.createElement('strong');
-      strong.textContent = service.name;
+      strong.textContent = sName(service);
       el.summary.appendChild(strong);
       el.summary.appendChild(document.createTextNode(
-        ' op ' + fmt(state.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' om ' + state.slot +
-        ' · ' + price(finalPrice(service)) + (activeQuote() && activeQuote().discount > 0 ? ' (normaal ' + price(service.price) + ')' : '')));
+        t(' op ', ' on ') + fmt(state.date, { weekday: 'long', day: 'numeric', month: 'long' }) + t(' om ', ' at ') + state.slot +
+        ' · ' + price(finalPrice(service)) + (activeQuote() && activeQuote().discount > 0 ? t(' (normaal ', ' (normally ') + price(service.price) + ')' : '')));
     } else {
-      el.summary.textContent = !service ? 'Kies een behandeling, dag en uur.'
-        : !state.date ? 'Kies nog een dag en een uur.' : 'Kies nog een uur.';
+      el.summary.textContent = !service ? t('Kies een behandeling, dag en uur.', 'Choose a treatment, day and time.')
+        : !state.date ? t('Kies nog een dag en een uur.', 'Now choose a day and a time.') : t('Kies nog een uur.', 'Now choose a time.');
     }
   }
 
@@ -266,7 +271,7 @@
       el.message.appendChild(document.createTextNode(' '));
       var a = document.createElement('a');
       a.href = WA; a.target = '_blank'; a.rel = 'noopener'; a.className = 'text-link';
-      a.textContent = 'Stuur een WhatsApp-bericht';
+      a.textContent = t('Stuur een WhatsApp-bericht', 'Send a WhatsApp message');
       el.message.appendChild(a);
       el.message.appendChild(document.createTextNode('.'));
     }
@@ -307,16 +312,16 @@
         state.quote = { slug: service.slug, list: +q.list_price, discount: +q.discount, price: +q.price, promotion: q.promotion || null };
         if (tryCode && q.code_status === 'ok') {
           state.code = tryCode;
-          setPromoStatus('Code toegepast' + (state.quote.promotion ? ': ' + state.quote.promotion : '') + '.', true);
+          setPromoStatus(t('Code toegepast', 'Code applied') + (state.quote.promotion ? ': ' + state.quote.promotion : '') + '.', true);
         } else {
           state.code = '';
-          setPromoStatus(tryCode ? 'Deze code is ongeldig, verlopen of geldt niet voor deze behandeling.' : '', false);
+          setPromoStatus(tryCode ? t('Deze code is ongeldig, verlopen of geldt niet voor deze behandeling.', 'This code is invalid, has expired or does not apply to this treatment.') : '', false);
         }
       })
       .catch(function () {
         if (seq !== quoteSeq) { return; }
         state.quote = null; state.code = '';          // zonder prijsberekening: gewone prijs, boeken blijft werken
-        if (tryCode) { setPromoStatus('De code kon nu niet gecontroleerd worden. Probeer het later opnieuw.', false); }
+        if (tryCode) { setPromoStatus(t('De code kon nu niet gecontroleerd worden. Probeer het later opnieuw.', 'The code could not be checked right now. Please try again later.'), false); }
       })
       .finally(function () { if (seq === quoteSeq) { renderSummary(); } });
   }
@@ -329,7 +334,7 @@
   });
   el.promoApply.addEventListener('click', function () {
     var code = typedCode();
-    if (!currentService()) { setPromoStatus('Kies eerst een behandeling.', false); return; }
+    if (!currentService()) { setPromoStatus(t('Kies eerst een behandeling.', 'Please choose a treatment first.'), false); return; }
     state.forced = null;
     refreshQuote(code);
   });
@@ -368,9 +373,9 @@
     clearMessage();
     var service = currentService();
 
-    if (!service) { showMessage('Kies eerst een behandeling.'); el.service.focus(); return; }
+    if (!service) { showMessage(t('Kies eerst een behandeling.', 'Please choose a treatment first.')); el.service.focus(); return; }
     if (!state.date || !state.slot) {
-      showMessage('Kies nog een dag en een uur.');
+      showMessage(t('Kies nog een dag en een uur.', 'Please choose a day and a time.'));
       var target = !state.date ? el.days.querySelector('.day-btn:not(:disabled)') : el.slots.querySelector('.slot-btn:not(:disabled)');
       if (target) { target.focus(); }
       return;
@@ -381,23 +386,24 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { invalid.push(el.email); }
     invalid.forEach(function (i) { i.setAttribute('aria-invalid', 'true'); });
     if (invalid.length) {
-      showMessage(invalid.length === 2 ? 'Vul je naam en een geldig e-mailadres in.'
-        : invalid[0] === el.name ? 'Vul je naam in.' : 'Vul een geldig e-mailadres in.');
+      showMessage(invalid.length === 2 ? t('Vul je naam en een geldig e-mailadres in.', 'Please enter your name and a valid email address.')
+        : invalid[0] === el.name ? t('Vul je naam in.', 'Please enter your name.') : t('Vul een geldig e-mailadres in.', 'Please enter a valid email address.'));
       invalid[0].focus();
       return;
     }
 
     if (typedCode() !== state.code) {
-      showMessage('Controleer eerst je promotiecode met “Toepassen”, of maak het veld leeg.');
+      showMessage(t('Controleer eerst je promotiecode met “Toepassen”, of maak het veld leeg.', 'Please check your promo code with “Apply” first, or clear the field.'));
       el.promoCode.focus();
       return;
     }
 
     // Spambot vulde het verborgen veld in: doe alsof het gelukt is, maar boek niets.
-    if (el.honeypot && el.honeypot.value) { showDone({ service: service.name, start: state.slot, end: state.slot }, service); return; }
+    if (el.honeypot && el.honeypot.value) { showDone({ service: sName(service), start: state.slot, end: state.slot }, service); return; }
 
     var notes = el.notes.value.trim();
     if (service.slug === 'intakegesprek' && el.online.checked) { notes = '[Online intake gewenst] ' + notes; }
+    if (EN) { notes = '[Engelstalig] ' + notes; }   // voor Aida: deze klant boekte via de Engelse site
 
     setBusy(true);
     var payload = {
@@ -428,7 +434,7 @@
   function setBusy(busy) {
     el.submit.disabled = busy;
     el.submit.setAttribute('aria-busy', String(busy));
-    el.submit.textContent = busy ? 'Bezig met bevestigen…' : 'Bevestig afspraak';
+    el.submit.textContent = busy ? t('Bezig met bevestigen…', 'Confirming…') : t('Bevestig afspraak', 'Confirm appointment');
   }
 
   function handleError(err) {
@@ -436,40 +442,42 @@
     if (err && (err.code === 'PGRST202' || err.status === 404)) { showUnavailable(); return; }
     if (m.indexOf('tijdslot_bezet') > -1) {
       state.slot = null;
-      showMessage('Dit moment werd net door iemand anders geboekt. Kies een ander uur.');
+      showMessage(t('Dit moment werd net door iemand anders geboekt. Kies een ander uur.', 'This time was just booked by someone else. Please choose another time.'));
       loadWeek(true);
     } else if (m.indexOf('te_kort_op_voorhand') > -1) {
-      showMessage('Dit moment ligt te kort op voorhand om online te boeken.', 'error', true);
+      showMessage(t('Dit moment ligt te kort op voorhand om online te boeken.', 'This time is too soon to book online.'), 'error', true);
       state.slot = null; render();
     } else if (/buiten_openingsuren|ongeldig_tijdslot|gesloten|te_ver_vooruit/.test(m)) {
       state.slot = null;
-      showMessage('Dit moment is niet (meer) beschikbaar. Kies een ander uur.');
+      showMessage(t('Dit moment is niet (meer) beschikbaar. Kies een ander uur.', 'This time is no longer available. Please choose another time.'));
       loadWeek(true);
     } else if (m.indexOf('prijs_gewijzigd') > -1) {
       var np = parseFloat((m.match(/prijs_gewijzigd:([0-9.]+)/) || [])[1]);
       if (isFinite(np)) { state.forced = { slug: el.service.value, price: np }; }
-      showMessage('De prijs voor deze afspraak is ' + (isFinite(np) ? price(np) : 'gewijzigd') + '. Controleer het bedrag en bevestig opnieuw.');
+      showMessage(isFinite(np)
+        ? t('De prijs voor deze afspraak is ', 'The price for this appointment is ') + price(np) + t('. Controleer het bedrag en bevestig opnieuw.', '. Please check the amount and confirm again.')
+        : t('De prijs voor deze afspraak is gewijzigd. Controleer het bedrag en bevestig opnieuw.', 'The price for this appointment has changed. Please check the amount and confirm again.'));
       refreshQuote(state.code);
     } else if (m.indexOf('code_al_gebruikt') > -1) {
       state.code = ''; el.promoCode.value = '';
-      showMessage('Je hebt deze promotiecode al gebruikt.');
+      showMessage(t('Je hebt deze promotiecode al gebruikt.', 'You have already used this promo code.'));
       setPromoStatus('', false); refreshQuote('');
     } else if (m.indexOf('promotie_al_gebruikt') > -1) {
-      showMessage('Je hebt deze actie al gebruikt. Controleer het bedrag en bevestig opnieuw.');
+      showMessage(t('Je hebt deze actie al gebruikt. Controleer het bedrag en bevestig opnieuw.', 'You have already used this offer. Please check the amount and confirm again.'));
       refreshQuote(state.code);
     } else if (m.indexOf('ongeldige_code') > -1) {
       state.code = '';
-      showMessage('Deze promotiecode is niet (meer) geldig. Pas hem aan of maak het veld leeg.');
-      setPromoStatus('Deze code is ongeldig, verlopen of geldt niet voor deze behandeling.', false);
+      showMessage(t('Deze promotiecode is niet (meer) geldig. Pas hem aan of maak het veld leeg.', 'This promo code is not (or no longer) valid. Change it or clear the field.'));
+      setPromoStatus(t('Deze code is ongeldig, verlopen of geldt niet voor deze behandeling.', 'This code is invalid, has expired or does not apply to this treatment.'), false);
       refreshQuote('');
     } else if (m.indexOf('te_veel_boekingen') > -1) {
-      showMessage('Je hebt al enkele afspraken openstaan. Wil je er nog een bij?', 'error', true);
+      showMessage(t('Je hebt al enkele afspraken openstaan. Wil je er nog een bij?', 'You already have several upcoming appointments. Would you like another one?'), 'error', true);
     } else if (m.indexOf('onbekende_behandeling') > -1) {
-      showMessage('Deze behandeling kan momenteel niet online geboekt worden.', 'error', true);
+      showMessage(t('Deze behandeling kan momenteel niet online geboekt worden.', 'This treatment cannot be booked online at the moment.'), 'error', true);
     } else if (m.indexOf('ongeldige_gegevens') > -1) {
-      showMessage('Controleer je naam en e-mailadres en probeer opnieuw.');
+      showMessage(t('Controleer je naam en e-mailadres en probeer opnieuw.', 'Please check your name and email address and try again.'));
     } else {
-      showMessage('Er ging iets mis met de verbinding. Probeer het opnieuw, of', 'error', true);
+      showMessage(t('Er ging iets mis met de verbinding. Probeer het opnieuw, of', 'Something went wrong with the connection. Please try again, or'), 'error', true);
     }
   }
 
@@ -477,9 +485,9 @@
   function showDone(res, service) {
     var day = state.date;
     var when = fmt(day, { weekday: 'long', day: 'numeric', month: 'long' });
-    el.doneDetails.textContent = (res.service || service.name) + ' op ' + when + ' om ' + res.start + '.' +
-      (res.discount > 0 ? ' Prijs na korting: ' + price(res.price) + ' (normaal ' + price(res.list_price) + ').' : '') +
-      ' Adres: ' + CONTACT.address + '.';
+    el.doneDetails.textContent = (EN ? sName(service) : (res.service || service.name)) + t(' op ', ' on ') + when + t(' om ', ' at ') + res.start + '.' +
+      (res.discount > 0 ? t(' Prijs na korting: ', ' Price after discount: ') + price(res.price) + t(' (normaal ', ' (normally ') + price(res.list_price) + ').' : '') +
+      t(' Adres: ', ' Address: ') + CONTACT.address + '.';
     buildIcs(res, service, day);
     form.hidden = true;
     done.hidden = false;
@@ -501,9 +509,9 @@
       'DTSTAMP:' + stamp,
       'DTSTART;TZID=Europe/Brussels:' + d + 'T' + start,
       'DTEND;TZID=Europe/Brussels:' + d + 'T' + end,
-      'SUMMARY:' + esc('Eluneya — ' + (res.service || service.name)),
+      'SUMMARY:' + esc('Eluneya — ' + (EN ? sName(service) : (res.service || service.name))),
       'LOCATION:' + esc(CONTACT.address),
-      'DESCRIPTION:' + esc('Iets wijzigen? Stuur een bericht via WhatsApp: ' + WA),
+      'DESCRIPTION:' + esc(t('Iets wijzigen? Stuur een bericht via WhatsApp: ', 'Need to change something? Send a message via WhatsApp: ') + WA),
       'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     if (icsUrl) { URL.revokeObjectURL(icsUrl); }

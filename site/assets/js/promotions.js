@@ -18,6 +18,10 @@
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/assets\/js\/promotions\.js.*$/, '') : '';
   var onBooking = /afspraak(\.html)?\/?$/.test(window.location.pathname);
+  // Engelse pagina's (site/en/): teksten in het Engels en links naar de Engelse afsprakenpagina.
+  // Titel en beschrijving van een promotie komen uit de admin en blijven zoals Aida ze schreef.
+  var EN = /^en/i.test(root.lang || '');
+  function t(nl, en) { return EN ? en : nl; }
 
   /* ---------- opslag (kan ontbreken of geweigerd worden: dan gewoon zonder geheugen) ---------- */
   function read(kind, key) { try { return window[kind].getItem(STORE + key); } catch (e) { return null; } }
@@ -46,27 +50,27 @@
   /* ---------- teksten ---------- */
   function serviceName(p) {
     var s = (DATA.services || []).filter(function (x) { return x.slug === p.service_slug; })[0];
-    return s ? s.name : null;
+    return s ? ((EN && s.nameEn) || s.name) : null;
   }
   function discountLabel(p) {
     var v = +p.discount_value;
-    return p.discount_type === 'percentage' ? String(v).replace('.', ',') + '% korting' : '€ ' + v.toFixed(2).replace('.00', '').replace('.', ',') + ' korting';
+    return p.discount_type === 'percentage' ? String(v).replace('.', ',') + t('% korting', '% off') : '€ ' + v.toFixed(2).replace('.00', '').replace('.', ',') + t(' korting', ' off');
   }
   function offerPhrase(p) {
     var name = serviceName(p);
-    return discountLabel(p) + (name ? ' op ' + name : (p.service_slug ? '' : ' op elke behandeling')) + (p.requires_code ? ' met promotiecode' : '');
+    return discountLabel(p) + (name ? t(' op ', ' ') + name : (p.service_slug ? '' : t(' op elke behandeling', ' every treatment'))) + (p.requires_code ? t(' met promotiecode', ' with promo code') : '');
   }
   function untilText(p) {
     if (!p.end_date) { return ''; }
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.end_date);
     if (!m) { return ''; }
-    return 'Tot en met ' + new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' });
+    return t('Tot en met ', 'Until ') + new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(t('nl-BE', 'en-GB'), { day: 'numeric', month: 'long' });
   }
   function bookHref(p) {
     var known = p.service_slug && (DATA.services || []).some(function (s) { return s.slug === p.service_slug; });
-    return BASE + 'afspraak.html' + (known ? '?behandeling=' + encodeURIComponent(p.service_slug) : '');
+    return BASE + (EN ? 'en/' : '') + 'afspraak.html' + (known ? '?behandeling=' + encodeURIComponent(p.service_slug) : '');
   }
-  function button(p) { return (p.button_text && String(p.button_text).trim()) || 'Boek nu'; }
+  function button(p) { return (p.button_text && String(p.button_text).trim()) || t('Boek nu', 'Book now'); }
   function node(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
   var CLOSE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
@@ -77,7 +81,7 @@
 
     var bar = node('div', 'promo-banner');
     bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', 'Actie');
+    bar.setAttribute('aria-label', t('Actie', 'Offer'));
     var inner = node('div', 'container promo-banner-inner');
     var text = node('p', 'promo-banner-text');
     text.append(node('strong', null, p.title), document.createTextNode(' '), node('span', 'promo-banner-offer', offerPhrase(p)));
@@ -85,7 +89,7 @@
     link.href = bookHref(p);
     var close = node('button', 'promo-banner-close');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Banner sluiten');
+    close.setAttribute('aria-label', t('Banner sluiten', 'Close banner'));
     close.innerHTML = CLOSE_SVG;
     inner.append(text, link, close);
     bar.append(inner);
@@ -124,7 +128,7 @@
 
     var close = node('button', 'promo-popup-close');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Sluiten');
+    close.setAttribute('aria-label', t('Sluiten', 'Close'));
     close.innerHTML = CLOSE_SVG;
     card.append(close);
 
@@ -139,7 +143,7 @@
     var h = node('h2', null, p.title); h.id = tid;
     body.append(h, node('p', 'promo-popup-badge', offerPhrase(p)));
     if (p.description) { body.append(node('p', 'promo-popup-text', p.description)); }
-    if (p.requires_code) { body.append(node('p', 'promo-popup-hint', 'Vul je promotiecode in bij het boeken.')); }
+    if (p.requires_code) { body.append(node('p', 'promo-popup-hint', t('Vul je promotiecode in bij het boeken.', 'Enter your promo code when booking.'))); }
     var cta = node('a', 'btn btn-dark', button(p));
     cta.href = bookHref(p);
     body.append(cta);

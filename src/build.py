@@ -20,6 +20,7 @@ import shop  # webshop: catalogus, productpagina's, navigatie (src/shop.py)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "pages"
+SRC_EN = SRC / "en"          # Engelse versie: zelfde bestandsnamen, gebouwd naar site/en/
 OUT = Path(os.environ["ELUNEYA_OUT"]) if os.environ.get("ELUNEYA_OUT") else ROOT / "site"   # ELUNEYA_OUT: enkel voor tests
 
 # ---------------------------------------------------------------------------
@@ -57,6 +58,22 @@ SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
 # Boekingsregels — moeten gelijk zijn in de site en de database (worden hieronder in beide gezet)
 BOOKING = {"slot_step": 30, "buffer_minutes": 15, "min_notice_hours": 3, "max_days_ahead": 56, "max_open_per_email": 3}
 
+# Taal: "nl" (standaard, site/) of "en" (site/en/). Wordt per bouwronde gezet in build_pages().
+LANG = "nl"
+
+
+def L(nl, en):
+    """Kies de tekst voor de taal die nu gebouwd wordt."""
+    return en if LANG == "en" else nl
+
+
+def tr(item, key):
+    """Veld uit de gegevens hieronder in de huidige taal: key_en als die bestaat en we Engels bouwen."""
+    return item.get(key + "_en", item[key]) if LANG == "en" else item[key]
+
+
+DAY_NAMES_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
 # ---------------------------------------------------------------------------
 # 2. Behandelingen
 #    duration: minuten (gebruikt door de agenda). show_duration=False: de duur
@@ -65,61 +82,78 @@ BOOKING = {"slot_step": 30, "buffer_minutes": 15, "min_notice_hours": 3, "max_da
 # ---------------------------------------------------------------------------
 CATEGORIES = [
     {
-        "id": "intake", "title": "Intakegesprek",
+        "id": "intake", "title": "Intakegesprek", "title_en": "Intake session",
         "intro": "Twijfel je welke behandeling of journey bij je past? Start met een vrijblijvende kennismaking.",
+        "intro_en": "Not sure which treatment or journey suits you? Start with a no-obligation introduction.",
         "items": [
-            {"slug": "intakegesprek", "name": "Intakegesprek", "duration": 30, "price": 0, "show_duration": True,
-             "desc": "Een gesprek van 30 minuten om kennis te maken en je vragen te verkennen. Kan ter plaatse of online."},
+            {"slug": "intakegesprek", "name": "Intakegesprek", "name_en": "Intake session", "duration": 30, "price": 0, "show_duration": True,
+             "desc": "Een gesprek van 30 minuten om kennis te maken en je vragen te verkennen. Kan ter plaatse of online.",
+             "desc_en": "A 30-minute conversation to get to know each other and explore your questions. In person or online."},
         ],
     },
     {
         "id": "season-specials", "title": "Season specials",
         "intro": "Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat.",
+        "intro_en": "Seasonal rituals where body, energy and calm come together. Every ritual starts on the vibration plate.",
         "items": [
             {"slug": "melt-away", "name": "Melt Away", "duration": 60, "price": 55, "show_duration": False,
-             "includes": ["Trilplaat", "Rugmassage", "Cupping", "Hotstone", "Energetische reset met wierook"]},
+             "includes": ["Trilplaat", "Rugmassage", "Cupping", "Hotstone", "Energetische reset met wierook"],
+             "includes_en": ["Vibration plate", "Back massage", "Cupping", "Hot stone", "Energetic reset with incense"]},
             {"slug": "higher-self", "name": "Higher Self", "duration": 75, "price": 75, "show_duration": False,
-             "includes": ["Trilplaat", "Gelaatsverzorging", "Hoofdmassage", "Hartchakra-healing", "Aromatherapie"]},
+             "includes": ["Trilplaat", "Gelaatsverzorging", "Hoofdmassage", "Hartchakra-healing", "Aromatherapie"],
+             "includes_en": ["Vibration plate", "Facial care", "Head massage", "Heart chakra healing", "Aromatherapy"]},
             {"slug": "go-within", "name": "Go Within", "duration": 90, "price": 95, "show_duration": False,
-             "includes": ["Trilplaat", "Hoofd-, nek- en schoudermassage", "Voetreflexologie", "Rootchakra-healing", "Meditatie & reflectie"]},
+             "includes": ["Trilplaat", "Hoofd-, nek- en schoudermassage", "Voetreflexologie", "Rootchakra-healing", "Meditatie & reflectie"],
+             "includes_en": ["Vibration plate", "Head, neck and shoulder massage", "Foot reflexology", "Root chakra healing", "Meditation & reflection"]},
         ],
     },
     {
         "id": "gentleman-reset", "title": "Gentleman Reset",
         "intro": "Massages voor wie spanning meedraagt in rug, nek of hoofd en even helemaal wil resetten.",
+        "intro_en": "Massages for anyone carrying tension in their back, neck or head who wants a complete reset.",
         "items": [
             {"slug": "iron-back-mind-reset", "name": "Iron back & mind reset", "duration": 60, "price": 65, "show_duration": True,
-             "desc": "Een deeptissue rugmassage, inclusief gelaat en hoofd."},
+             "desc": "Een deeptissue rugmassage, inclusief gelaat en hoofd.",
+             "desc_en": "A deep tissue back massage, including face and head."},
             {"slug": "back-in-control", "name": "Back in control", "duration": 45, "price": 50, "show_duration": True,
-             "desc": "Een intuïtieve rugmassage waarbij op gevoel en volgens jouw noden de juiste massagetechnieken worden ingezet en knopen worden losgemaakt."},
+             "desc": "Een intuïtieve rugmassage waarbij op gevoel en volgens jouw noden de juiste massagetechnieken worden ingezet en knopen worden losgemaakt.",
+             "desc_en": "An intuitive back massage in which the right techniques are chosen by feel and to your needs, releasing knots along the way."},
             {"slug": "mind-control", "name": "Mind control", "duration": 30, "price": 40, "show_duration": True,
-             "desc": "Een intuïtieve hoofdmassage, inclusief bodytapping en aromatherapie."},
+             "desc": "Een intuïtieve hoofdmassage, inclusief bodytapping en aromatherapie.",
+             "desc_en": "An intuitive head massage, including body tapping and aromatherapy."},
         ],
     },
     {
         "id": "facials", "title": "Facials",
         "intro": "Gelaatsverzorging die ook je hoofd tot rust brengt: verzorging, aanraking en ademhaling in één moment.",
+        "intro_en": "Facial care that also quiets your mind: care, touch and breath in a single moment.",
         "items": [
             {"slug": "inner-balance-facial", "name": "Inner balance facial", "duration": 60, "price": 75, "show_duration": True,
-             "desc": "Deze facial staat naast verzorging ook centraal voor mentale rust. Tijdens de gelaatsverzorging wordt je geest gekalmeerd met een zachte hoofd-, nek- en schoudermassage, aromatherapie en intuïtieve aanrakingen. Een moment van helderheid, rust en verbinding met jezelf."},
+             "desc": "Deze facial staat naast verzorging ook centraal voor mentale rust. Tijdens de gelaatsverzorging wordt je geest gekalmeerd met een zachte hoofd-, nek- en schoudermassage, aromatherapie en intuïtieve aanrakingen. Een moment van helderheid, rust en verbinding met jezelf.",
+             "desc_en": "Beyond skincare, this facial is all about mental calm. While your skin is cared for, your mind is soothed with a gentle head, neck and shoulder massage, aromatherapy and intuitive touch. A moment of clarity, calm and connection with yourself."},
             {"slug": "heart-harmony-facial", "name": "Heart harmony facial", "duration": 75, "price": 85, "show_duration": True,
-             "desc": "Een zachte, liefdevolle behandeling waarin je hart de hoofdrol krijgt. De facial start met hartcoherentie, een rustgevende ademhalingstechniek die je helpt zakken in je lichaam en je zenuwstelsel ontspant. Daarna volgen een zachte gelaatsverzorging en een gezichtsmassage met lichte drukpunten langs kaak en slapen."},
+             "desc": "Een zachte, liefdevolle behandeling waarin je hart de hoofdrol krijgt. De facial start met hartcoherentie, een rustgevende ademhalingstechniek die je helpt zakken in je lichaam en je zenuwstelsel ontspant. Daarna volgen een zachte gelaatsverzorging en een gezichtsmassage met lichte drukpunten langs kaak en slapen.",
+             "desc_en": "A gentle, loving treatment in which your heart takes centre stage. The facial begins with heart coherence, a calming breathing technique that helps you settle into your body and relaxes your nervous system. This is followed by gentle facial care and a face massage with light pressure points along the jaw and temples."},
             {"slug": "grounding-glow-facial", "name": "Grounding glow facial", "duration": 90, "price": 105, "show_duration": True,
-             "desc": "Een zachte, voedende gelaatsbehandeling met een stevig collageenmasker, terwijl je rootchakra (het energiepunt voor veiligheid, stevigheid en zelfvertrouwen) aandacht krijgt. Tijdens de rustgevende voetmassage land je volledig terug in je lichaam."},
+             "desc": "Een zachte, voedende gelaatsbehandeling met een stevig collageenmasker, terwijl je rootchakra (het energiepunt voor veiligheid, stevigheid en zelfvertrouwen) aandacht krijgt. Tijdens de rustgevende voetmassage land je volledig terug in je lichaam.",
+             "desc_en": "A gentle, nourishing facial with a firming collagen mask, while your root chakra (the energy centre of safety, stability and self-confidence) receives attention. During the soothing foot massage you land fully back in your body."},
         ],
     },
 ]
 
 JOURNEYS = [
-    {"name": "Her Inner Harmony Journey", "tagline": "Een journey naar rust en balans",
-     "steps": ["Intake + chakra-observatie (1u30)", "1-op-1 yoga", "Lichaamsmassage", "Nervous system reset-hoofdmassage", "Inner balance facial", "Reflectiemoment"]},
-    {"name": "Her Feminine Flow Journey", "tagline": "Een journey naar zelfacceptatie en intuïtie",
-     "steps": ["Intake + chakra-observatie (1u30)", "1-op-1 pilates", "Energetische lichaamsmassage", "Mindful hairflow-hoofdmassage", "Heart harmony facial", "Reflectiemoment"]},
-    {"name": "Her Evolving Journey", "tagline": "Een journey naar innerlijke kracht en groei",
-     "steps": ["Intake + chakra-observatie (1u30)", "1-op-1 BBB-workout", "Deep tissue-lichaamsmassage", "Emotional reset-hoofdmassage", "Grounding glow facial", "Reflectiemoment"]},
+    {"name": "Her Inner Harmony Journey", "tagline": "Een journey naar rust en balans", "tagline_en": "A journey towards calm and balance",
+     "steps": ["Intake + chakra-observatie (1u30)", "1-op-1 yoga", "Lichaamsmassage", "Nervous system reset-hoofdmassage", "Inner balance facial", "Reflectiemoment"],
+     "steps_en": ["Intake + chakra observation (1h30)", "1-to-1 yoga", "Body massage", "Nervous system reset head massage", "Inner balance facial", "Moment of reflection"]},
+    {"name": "Her Feminine Flow Journey", "tagline": "Een journey naar zelfacceptatie en intuïtie", "tagline_en": "A journey towards self-acceptance and intuition",
+     "steps": ["Intake + chakra-observatie (1u30)", "1-op-1 pilates", "Energetische lichaamsmassage", "Mindful hairflow-hoofdmassage", "Heart harmony facial", "Reflectiemoment"],
+     "steps_en": ["Intake + chakra observation (1h30)", "1-to-1 pilates", "Energetic body massage", "Mindful hairflow head massage", "Heart harmony facial", "Moment of reflection"]},
+    {"name": "Her Evolving Journey", "tagline": "Een journey naar innerlijke kracht en groei", "tagline_en": "A journey towards inner strength and growth",
+     "steps": ["Intake + chakra-observatie (1u30)", "1-op-1 BBB-workout", "Deep tissue-lichaamsmassage", "Emotional reset-hoofdmassage", "Grounding glow facial", "Reflectiemoment"],
+     "steps_en": ["Intake + chakra observation (1h30)", "1-to-1 BBB workout", "Deep tissue body massage", "Emotional reset head massage", "Grounding glow facial", "Moment of reflection"]},
 ]
 
-ALL_ITEMS = [dict(it, category=c["title"]) for c in CATEGORIES for it in c["items"]]
+ALL_ITEMS = [dict(it, category=c["title"], category_en=c.get("title_en", c["title"])) for c in CATEGORIES for it in c["items"]]
 
 # ---------------------------------------------------------------------------
 # 3. Kleine helpers
@@ -129,14 +163,15 @@ def esc(s):
 
 
 def price_txt(p):
-    return "Gratis" if p == 0 else f"€ {p:.2f}".replace(".", ",")
+    return L("Gratis", "Free") if p == 0 else f"€ {p:.2f}".replace(".", ",")
 
 
 def dur_txt(m):
     if m < 60:
         return f"{m} min"
     h, r = divmod(m, 60)
-    return f"{h}u{r:02d}" if r else f"{h}u"
+    u = L("u", "h")
+    return f"{h}{u}{r:02d}" if r else f"{h}{u}"
 
 
 ICONS = {
@@ -173,8 +208,16 @@ def picture(name, alt, sizes, eager=False):
 # ---------------------------------------------------------------------------
 # 4. Gedeelde onderdelen
 # ---------------------------------------------------------------------------
-NAV = [("index.html", "Home"), ("behandelingen.html", "Behandelingen"), ("journeys.html", "Journeys"),
-       ("over.html", "Over Aida"), ("contact.html", "Contact")]
+NAV = [("index.html", "Home", "Home"), ("behandelingen.html", "Behandelingen", "Treatments"), ("journeys.html", "Journeys", "Journeys"),
+       ("over.html", "Over Aida", "About Aida"), ("contact.html", "Contact", "Contact")]
+
+
+def nav():
+    return [(h, L(nl, en)) for h, nl, en in NAV]
+
+
+def day_name(dow):
+    return L(DAY_NAMES[dow], DAY_NAMES_EN[dow])
 
 
 def hours_list(cls="hours"):
@@ -182,19 +225,21 @@ def hours_list(cls="hours"):
     for dow in [1, 2, 3, 4, 5, 6, 0]:
         if dow in HOURS:
             o, c = HOURS[dow]
-            rows.append(f'<li><span>{DAY_NAMES[dow]}</span><span>{o} – {c}</span></li>')
+            rows.append(f'<li><span>{day_name(dow)}</span><span>{o} – {c}</span></li>')
         else:
-            rows.append(f'<li class="closed"><span>{DAY_NAMES[dow]}</span><span>Gesloten</span></li>')
+            rows.append(f'<li class="closed"><span>{day_name(dow)}</span><span>{L("Gesloten", "Closed")}</span></li>')
     return f'<ul class="{cls}">' + "".join(rows) + "</ul>"
 
 
 def hours_compact():
     return "<ul class=\"hours\">" + "".join(
-        f'<li><span>{DAY_NAMES[d][:2]}</span> <span>{HOURS[d][0]} – {HOURS[d][1]}</span></li>' for d in [1, 3, 5, 6]) + "</ul>"
+        f'<li><span>{day_name(d)[:2]}</span> <span>{HOURS[d][0]} – {HOURS[d][1]}</span></li>' for d in [1, 3, 5, 6]) + "</ul>"
 
 
-def wa_link(text="Hallo Aida, ik heb een vraag over een behandeling."):
+def wa_link(text=None):
     from urllib.parse import quote
+    if text is None:
+        text = L("Hallo Aida, ik heb een vraag over een behandeling.", "Hi Aida, I have a question about a treatment.")
     return f'https://wa.me/{SITE["whatsapp"]}?text={quote(text)}'
 
 
@@ -202,65 +247,93 @@ def contact_lines():
     s = SITE
     maps = "https://www.google.com/maps/search/?api=1&query=" + f'{s["street"]} {s["postal"]} {s["city"]}'.replace(" ", "+")
     return f"""<ul class="contact-lines">
-  <li><a href="{wa_link()}" target="_blank" rel="noopener">{ICONS['whatsapp']}<span>WhatsApp<span class="visually-hidden"> (opent in nieuw venster)</span></span></a></li>
+  <li><a href="{wa_link()}" target="_blank" rel="noopener">{ICONS['whatsapp']}<span>WhatsApp<span class="visually-hidden"> {L("(opent in nieuw venster)", "(opens in a new window)")}</span></span></a></li>
   <li><a href="tel:{s['phone_e164']}">{ICONS['phone']}<span>{s['phone_display']}</span></a></li>
   <li><a href="mailto:{s['email']}">{ICONS['mail']}<span>{s['email']}</span></a></li>
-  <li><a href="{maps}" target="_blank" rel="noopener">{ICONS['pin']}<span>{s['street']}, {s['postal']} {s['city']}<span class="visually-hidden"> (route in Google Maps, nieuw venster)</span></span></a></li>
-  <li><a href="{s['instagram']}" target="_blank" rel="noopener">{ICONS['instagram']}<span>{s['instagram_handle']}<span class="visually-hidden"> op Instagram (nieuw venster)</span></span></a></li>
+  <li><a href="{maps}" target="_blank" rel="noopener">{ICONS['pin']}<span>{s['street']}, {s['postal']} {s['city']}<span class="visually-hidden"> {L("(route in Google Maps, nieuw venster)", "(directions in Google Maps, new window)")}</span></span></a></li>
+  <li><a href="{s['instagram']}" target="_blank" rel="noopener">{ICONS['instagram']}<span>{s['instagram_handle']}<span class="visually-hidden"> {L("op Instagram (nieuw venster)", "on Instagram (new window)")}</span></span></a></li>
 </ul>"""
 
 
 def nav_links(active, mobile=False):
     """Hoofdmenu. Het Shop-item (met submenu) verschijnt na Journeys zodra de shop zichtbaar is (zie shop.py)."""
     out = []
-    for href, label in NAV:
+    for href, label in nav():
         cur = ' aria-current="page"' if href == active else ""
         out.append(f'<a href="{{BASE}}{href}"{cur}>{label}</a>')
-        if href == "journeys.html" and shop.visible():
+        if href == "journeys.html" and shop_on():
             out.append(shop.nav_item(active == "shop", mobile))
     return "".join(out)
 
 
-def header(active):
+def shop_on():
+    """De shop bestaat (voorlopig) enkel in het Nederlands; Engelse pagina's tonen geen shoplinks."""
+    return shop.visible() and LANG == "nl"
+
+
+# Pagina's die in beide talen bestaan (bestandsnaam in src/pages/ en src/pages/en/).
+def bilingual(path):
+    return (SRC / path).exists() and (SRC_EN / path).exists() and path != "404.html"
+
+
+def lang_href(path):
+    """Link naar dezelfde pagina in de andere taal (of de startpagina als die niet bestaat). Relatief t.o.v. {BASE}."""
+    target = path if bilingual(path) else "index.html"
+    return "../" + target if LANG == "en" else "en/" + target
+
+
+def lang_switch(path):
+    other_label = L("English", "Nederlands")
+    other_code = L("EN", "NL")
+    cur_code = L("NL", "EN")
+    hreflang = L("en", "nl-BE")
+    return (f'<div class="lang-switch" role="group" aria-label="{L("Taal", "Language")}">'
+            f'<span aria-current="true">{cur_code}</span>'
+            f'<a href="{{BASE}}{lang_href(path)}" hreflang="{hreflang}" lang="{hreflang}" aria-label="{other_label}">{other_code}</a></div>')
+
+
+def header(active, path="index.html"):
     links = nav_links(active)
     mobile_links = nav_links(active, mobile=True)
-    cart = shop.cart_link() if shop.visible() else ""
-    return f"""<a class="skip-link" href="#inhoud">Ga naar de inhoud</a>
+    cart = shop.cart_link() if shop_on() else ""
+    book = L("Maak afspraak", "Book now")
+    return f"""<a class="skip-link" href="#inhoud">{L("Ga naar de inhoud", "Skip to content")}</a>
 <header class="site-header">
   <div class="container nav-inner">
-    <a class="logo" href="{{BASE}}index.html" aria-label="Eluneya, naar de startpagina">ELUNEYA</a>
-    <nav class="nav-links" aria-label="Hoofdmenu">{links}</nav>
-    <a class="btn btn-dark nav-cta" href="{{BASE}}afspraak.html">Maak afspraak</a>{cart}
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu openen"><span></span><span></span><span></span></button>
+    <a class="logo" href="{{BASE}}index.html" aria-label="{L("Eluneya, naar de startpagina", "Eluneya, to the home page")}">ELUNEYA</a>
+    <nav class="nav-links" aria-label="{L("Hoofdmenu", "Main menu")}">{links}</nav>
+    {lang_switch(path)}
+    <a class="btn btn-dark nav-cta" href="{{BASE}}afspraak.html">{book}</a>{cart}
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="{L("Menu openen", "Open menu")}"><span></span><span></span><span></span></button>
   </div>
-  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobiel menu">
+  <nav class="mobile-menu" id="mobile-menu" aria-label="{L("Mobiel menu", "Mobile menu")}">
     {mobile_links}
-    <a class="btn btn-dark" href="{{BASE}}afspraak.html">Maak afspraak</a>
-    <p class="menu-meta">{SITE['street']}, {SITE['city']} · op afspraak</p>
+    <a class="btn btn-dark" href="{{BASE}}afspraak.html">{book}</a>
+    <p class="menu-meta">{SITE['street']}, {SITE['city']} · {L("op afspraak", "by appointment")}</p>
   </nav>
 </header>"""
 
 
 def footer():
     s = SITE
-    menu = "".join(f'<li><a href="{{BASE}}{h}">{l}</a></li>' for h, l in NAV)
-    if shop.visible():
+    menu = "".join(f'<li><a href="{{BASE}}{h}">{l}</a></li>' for h, l in nav())
+    if shop_on():
         menu += f'<li><a href="{{BASE}}shop/">Shop</a></li>'
     return f"""<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="logo" href="{{BASE}}index.html">ELUNEYA</a>
-        <p>Massages, facials en journeys om terug te keren naar jezelf. Glow from the inside out.</p>
+        <p>{L("Massages, facials en journeys om terug te keren naar jezelf.", "Massages, facials and journeys to return to yourself.")} Glow from the inside out.</p>
       </div>
       <div class="footer-col">
         <h2>Menu</h2>
-        <ul>{menu}<li><a href="{{BASE}}afspraak.html">Maak afspraak</a></li></ul>
+        <ul>{menu}<li><a href="{{BASE}}afspraak.html">{L("Maak afspraak", "Book now")}</a></li></ul>
       </div>
       <div class="footer-col">
-        <h2>Openingsuren</h2>
+        <h2>{L("Openingsuren", "Opening hours")}</h2>
         {hours_compact()}
-        <p style="margin-top:8px;font-size:.85rem">Enkel op afspraak.</p>
+        <p style="margin-top:8px;font-size:.85rem">{L("Enkel op afspraak.", "By appointment only.")}</p>
       </div>
       <div class="footer-col">
         <h2>Contact</h2>
@@ -274,16 +347,19 @@ def footer():
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© <span data-year>2026</span> Eluneya · <!-- IN TE VULLEN: juridische naam -->{s['legal_name']} · {s['street']}, {s['postal']} {s['city']} · Ondernemings- en btw-nummer {s['vat_display']}</p>
-      <nav aria-label="Juridisch"><a href="{{BASE}}privacy.html">Privacyverklaring</a><a href="{{BASE}}voorwaarden.html">Algemene voorwaarden</a></nav>
+      <p>© <span data-year>2026</span> Eluneya · <!-- IN TE VULLEN: juridische naam -->{s['legal_name']} · {s['street']}, {s['postal']} {s['city']} · {L("Ondernemings- en btw-nummer", "Company and VAT number")} {s['vat_display']}</p>
+      <nav aria-label="{L("Juridisch", "Legal")}"><a href="{{BASE}}privacy.html">{L("Privacyverklaring", "Privacy policy")}</a><a href="{{BASE}}voorwaarden.html">{L("Algemene voorwaarden", "Terms and conditions")}</a></nav>
     </div>
   </div>
 </footer>"""
 
 
-def cta_band(title="Klaar om terug te keren naar jezelf?", text="Kies een behandeling en een moment dat bij je past, of start met een gratis intakegesprek.",
-             btn_href="afspraak.html", btn="Maak afspraak", second=True):
-    sec = (f'<a class="btn btn-outline-light" href="{wa_link()}" target="_blank" rel="noopener">{ICONS["whatsapp"]}Stuur een bericht</a>' if second else "")
+def cta_band(title=None, text=None, btn_href="afspraak.html", btn=None, second=True):
+    title = title or L("Klaar om terug te keren naar jezelf?", "Ready to return to yourself?")
+    text = text or L("Kies een behandeling en een moment dat bij je past, of start met een gratis intakegesprek.",
+                     "Choose a treatment and a time that suits you, or start with a free intake session.")
+    btn = btn or L("Maak afspraak", "Book now")
+    sec = (f'<a class="btn btn-outline-light" href="{wa_link()}" target="_blank" rel="noopener">{ICONS["whatsapp"]}{L("Stuur een bericht", "Send a message")}</a>' if second else "")
     return f"""<section class="cta-band on-dark">
   <div class="container">
     <p class="eyebrow">Eluneya</p>
@@ -304,18 +380,18 @@ def services_menu():
         for it in c["items"]:
             meta = [dur_txt(it["duration"])] if it["show_duration"] else []
             meta_html = f'<p class="meta">{" · ".join(meta)}</p>' if meta else ""
-            desc = f'<p class="desc">{esc(it["desc"])}</p>' if it.get("desc") else ""
+            desc = f'<p class="desc">{esc(tr(it, "desc"))}</p>' if it.get("desc") else ""
             inc = ""
             if it.get("includes"):
-                inc = '<ul class="includes" aria-label="Inbegrepen">' + "".join(f"<li>{esc(x)}</li>" for x in it["includes"]) + "</ul>"
+                inc = f'<ul class="includes" aria-label="{L("Inbegrepen", "Included")}">' + "".join(f"<li>{esc(x)}</li>" for x in tr(it, "includes")) + "</ul>"
             todo = "" if it["show_duration"] else "<!-- CONTROLEREN: duur van deze behandeling (agenda rekent nu met " + str(it["duration"]) + " min) -->"
             items.append(f"""<article class="menu-item">{todo}
-  <h3>{esc(it['name'])}</h3><p class="price">{price_txt(it['price'])}</p>
+  <h3>{esc(tr(it, 'name'))}</h3><p class="price">{price_txt(it['price'])}</p>
   {meta_html}{desc}{inc}
-  <a class="arrow-link book" href="{{BASE}}afspraak.html?behandeling={it['slug']}">Boek {esc(it['name'])}{ICONS['arrow']}</a>
+  <a class="arrow-link book" href="{{BASE}}afspraak.html?behandeling={it['slug']}">{L("Boek", "Book")} {esc(tr(it, 'name'))}{ICONS['arrow']}</a>
 </article>""")
         out.append(f"""<section class="menu-category reveal" id="{c['id']}" aria-labelledby="h-{c['id']}">
-  <div class="menu-category-head"><h2 id="h-{c['id']}">{c['title']}</h2><p>{c['intro']}</p></div>
+  <div class="menu-category-head"><h2 id="h-{c['id']}">{tr(c, 'title')}</h2><p>{tr(c, 'intro')}</p></div>
   <div class="menu-list">{''.join(items)}</div>
 </section>""")
     return "\n".join(out)
@@ -324,13 +400,13 @@ def services_menu():
 def journeys_html():
     out = []
     for i, j in enumerate(JOURNEYS, 1):
-        steps = "".join(f"<li>{esc(s)}</li>" for s in j["steps"])
+        steps = "".join(f"<li>{esc(s)}</li>" for s in tr(j, "steps"))
         out.append(f"""<article class="journey reveal d{i-1 if i > 1 else ''}">
   <span class="num">0{i}</span>
   <h2>{esc(j['name'])}</h2>
-  <p class="tagline">{esc(j['tagline'])}</p>
-  <ol aria-label="Wat de journey omvat">{steps}</ol>
-  <a class="btn btn-outline" href="{wa_link('Hallo Aida, ik heb interesse in de ' + j['name'] + '.')}" target="_blank" rel="noopener">{ICONS['whatsapp']}Vraag info</a>
+  <p class="tagline">{esc(tr(j, 'tagline'))}</p>
+  <ol aria-label="{L("Wat de journey omvat", "What the journey includes")}">{steps}</ol>
+  <a class="btn btn-outline" href="{wa_link(L('Hallo Aida, ik heb interesse in de ', 'Hi Aida, I am interested in the ') + j['name'] + '.')}" target="_blank" rel="noopener">{ICONS['whatsapp']}{L("Vraag info", "Ask for info")}</a>
 </article>""".replace('class="journey reveal d"', 'class="journey reveal"'))
     return "\n".join(out)
 
@@ -339,9 +415,9 @@ def booking_select():
     groups = []
     for c in CATEGORIES:
         opts = "".join(
-            f'<option value="{it["slug"]}">{esc(it["name"])} — {price_txt(it["price"])}</option>' for it in c["items"])
-        groups.append(f'<optgroup label="{esc(c["title"])}">{opts}</optgroup>')
-    return '<option value="">Kies een behandeling</option>' + "".join(groups)
+            f'<option value="{it["slug"]}">{esc(tr(it, "name"))} — {price_txt(it["price"])}</option>' for it in c["items"])
+        groups.append(f'<optgroup label="{esc(tr(c, "title"))}">{opts}</optgroup>')
+    return f'<option value="">{L("Kies een behandeling", "Choose a treatment")}</option>' + "".join(groups)
 
 
 def price_range():
@@ -356,7 +432,7 @@ def business_ld():
     s = SITE
     offers = [{
         "@type": "Offer", "price": f'{it["price"]:.2f}', "priceCurrency": "EUR",
-        "itemOffered": {"@type": "Service", "name": it["name"], "category": it["category"]},
+        "itemOffered": {"@type": "Service", "name": tr(it, "name"), "category": tr(it, "category")},
     } for it in ALL_ITEMS]
     data = {
         "@context": "https://schema.org",
@@ -364,7 +440,8 @@ def business_ld():
         "@id": s["domain"] + "/#bedrijf",
         "name": s["name"],
         "url": s["domain"] + "/",
-        "description": "Massages, facials en begeleide journeys in Wevelgem, op afspraak. Lichaamsgerichte en energetische begeleiding door Aida.",
+        "description": L("Massages, facials en begeleide journeys in Wevelgem, op afspraak. Lichaamsgerichte en energetische begeleiding door Aida.",
+                         "Massages, facials and guided journeys in Wevelgem, by appointment. Body-focused and energetic guidance by Aida."),
         "image": s["domain"] + "/og-image.jpg",
         "logo": s["domain"] + "/icon-512.png",
         "telephone": s["phone_e164"],
@@ -378,13 +455,13 @@ def business_ld():
         "openingHoursSpecification": [
             {"@type": "OpeningHoursSpecification", "dayOfWeek": SCHEMA_DAYS[d], "opens": o, "closes": c}
             for d, (o, c) in sorted(HOURS.items(), key=lambda kv: (kv[0] or 7))],
-        "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Behandelingen", "itemListElement": offers},
+        "hasOfferCatalog": {"@type": "OfferCatalog", "name": L("Behandelingen", "Treatments"), "itemListElement": offers},
     }
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
 def breadcrumb_ld(label, path):
-    d = SITE["domain"]
+    d = SITE["domain"] + L("", "/en")
     return json.dumps({
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
@@ -396,39 +473,50 @@ def breadcrumb_ld(label, path):
 # ---------------------------------------------------------------------------
 # 7. <head>
 # ---------------------------------------------------------------------------
+def page_url(path, lang):
+    """Absolute URL van een pagina in een taal (index.html → map)."""
+    d = SITE["domain"] + ("/en" if lang == "en" else "")
+    return d + "/" + ("" if path == "index.html" else path[: -len("index.html")] if path.endswith("/index.html") else path)
+
+
 def head(meta, path):
     d = SITE["domain"]
-    canonical = d + "/" + ("" if path == "index.html" else path[: -len("index.html")] if path.endswith("/index.html") else path)
+    canonical = page_url(path, LANG)
+    alternates = ""
+    if bilingual(path) and not meta.get("noindex"):
+        alternates = (f'\n  <link rel="alternate" hreflang="nl-BE" href="{page_url(path, "nl")}">'
+                      f'\n  <link rel="alternate" hreflang="en" href="{page_url(path, "en")}">'
+                      f'\n  <link rel="alternate" hreflang="x-default" href="{page_url(path, "nl")}">')
     robots = '<meta name="robots" content="noindex, follow">' if meta.get("noindex") else ""
     ld = ""
     for block in meta.get("_ld", []):
         ld += f'\n  <script type="application/ld+json">\n{block}\n  </script>'
     og_size = "" if meta.get("og_image") else '\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">'
     extra_css = "".join(f'\n  <link rel="stylesheet" href="{{BASE}}assets/css/{c}">' for c in meta.get("styles", []))
-    cart_js = '\n  <script src="{BASE}assets/js/cart.js" defer></script>' if shop.visible() else ""
+    cart_js = '\n  <script src="{BASE}assets/js/cart.js" defer></script>' if shop_on() else ""
     preload_img = ""
     if meta.get("preload_hero"):
         preload_img = ('\n  <link rel="preload" as="image" href="{BASE}assets/img/hero-strand-lg.webp" '
                        'imagesrcset="{BASE}assets/img/hero-strand-sm.webp 640w, {BASE}assets/img/hero-strand-lg.webp 1139w" imagesizes="100vw" fetchpriority="high">')
     return f"""<!doctype html>
-<html lang="nl-BE">
+<html lang="{L('nl-BE', 'en')}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(meta['title'])}</title>
   <meta name="description" content="{esc(meta['description'])}">
   {robots}
-  <link rel="canonical" href="{canonical}">
+  <link rel="canonical" href="{canonical}">{alternates}
   <meta name="theme-color" content="#ffffff">
 
   <meta property="og:type" content="{meta.get('og_type', 'website')}">
-  <meta property="og:locale" content="nl_BE">
+  <meta property="og:locale" content="{L('nl_BE', 'en_GB')}">
   <meta property="og:site_name" content="Eluneya">
   <meta property="og:title" content="{esc(meta.get('og_title', meta['title']))}">
   <meta property="og:description" content="{esc(meta['description'])}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:image" content="{meta.get('og_image', d + '/og-image.jpg')}">{og_size}
-  <meta property="og:image:alt" content="{esc(meta.get('og_image_alt', 'Eluneya — Glow from the inside out. Massages, facials en journeys in Wevelgem.'))}">
+  <meta property="og:image:alt" content="{esc(meta.get('og_image_alt', L('Eluneya — Glow from the inside out. Massages, facials en journeys in Wevelgem.', 'Eluneya — Glow from the inside out. Massages, facials and journeys in Wevelgem.')))}">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="{{BASE}}favicon.ico" sizes="any">
@@ -451,6 +539,14 @@ def head(meta, path):
 # 8. Bouwen
 # ---------------------------------------------------------------------------
 def build_pages():
+    global LANG
+    for lang, src_dir, prefix, base in (("nl", SRC, "", ""), ("en", SRC_EN, "en/", "")):
+        LANG = lang
+        _build_lang(src_dir, prefix, base)
+    LANG = "nl"
+
+
+def _build_lang(src_dir, prefix, page_base):
     blocks = {
         "SERVICES_MENU": services_menu,
         "JOURNEYS": journeys_html,
@@ -469,15 +565,15 @@ def build_pages():
     pic_re = re.compile(r"\{\{PIC (\S+) \"([^\"]*)\" \"([^\"]*)\"( eager)?\}\}")
     cta_re = re.compile(r"\{\{CTA_BAND (\{.*?\})\}\}", re.S)
 
-    for src in sorted(SRC.glob("*.html")):
+    for src in sorted(src_dir.glob("*.html")):
         raw = src.read_text(encoding="utf-8")
         m = re.match(r"\s*<!--meta\s*(\{.*?\})\s*-->\s*", raw, re.S)
         meta = json.loads(m.group(1))
-        if meta.get("requires_shop") and not shop.visible():
+        if meta.get("requires_shop") and not shop_on():
             continue   # winkelmand enkel bouwen als de shop zichtbaar is
         body = raw[m.end():]
         path = src.name
-        base = "/" if path == "404.html" else ""
+        base = "/" + prefix if path == "404.html" else page_base
 
         ld = []
         if meta.get("ld_business"):
@@ -498,16 +594,21 @@ def build_pages():
         if left:
             raise SystemExit(f"{path}: onvervangen blokken {left}")
 
-        write_page(meta, path, body, base, path if path != "afspraak.html" else "")
+        write_page(meta, path, body, base, path if path != "afspraak.html" else "", out_prefix=prefix)
 
 
-def write_page(meta, path, body, base, active):
-    """Zet <head>, header, inhoud en footer samen en schrijft de pagina (path mag submappen bevatten)."""
+def write_page(meta, path, body, base, active, out_prefix=""):
+    """Zet <head>, header, inhoud en footer samen en schrijft de pagina (path mag submappen bevatten).
+    out_prefix "en/" schrijft naar site/en/ (de taal komt uit LANG)."""
     body_cls = meta.get("body_class", "")
     html = (head(meta, path) + f'\n<body{" class=" + chr(34) + body_cls + chr(34) if body_cls else ""}>\n'
-            + header(active) + "\n" + body.strip() + "\n" + footer() + "\n</body>\n</html>\n")
+            + header(active, path) + "\n" + body.strip() + "\n" + footer() + "\n</body>\n</html>\n")
+    if out_prefix:
+        # Engelse pagina's staan in site/en/: pagina-links blijven in die map, bestanden (css, js, beelden, iconen) staan één niveau hoger.
+        html = re.sub(r"\{BASE\}(?=assets/|favicon|apple-touch-icon|site\.webmanifest|icon-|og-image)", base + "../" if base else "../", html)
     html = html.replace("{BASE}", base)
     html = re.sub(r"\n\s*\n\s*\n", "\n\n", html)
+    path = out_prefix + path
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(html, encoding="utf-8")
@@ -516,7 +617,8 @@ def write_page(meta, path, body, base, active):
 
 def build_services_js():
     data = {
-        "services": [{"slug": it["slug"], "name": it["name"], "category": it["category"], "duration": it["duration"],
+        "services": [{"slug": it["slug"], "name": it["name"], "nameEn": it.get("name_en", it["name"]),
+                      "category": it["category"], "categoryEn": it["category_en"], "duration": it["duration"],
                       "price": it["price"], "showDuration": it["show_duration"]} for it in ALL_ITEMS],
         "openingHours": {str(k): list(v) for k, v in HOURS.items()},
         "rules": {"slotStep": BOOKING["slot_step"], "bufferMinutes": BOOKING["buffer_minutes"],
@@ -556,11 +658,12 @@ def build_seo_files():
     d = SITE["domain"]
     pages = [("index.html", "1.0"), ("behandelingen.html", "0.9"), ("afspraak.html", "0.9"), ("journeys.html", "0.8"),
              ("over.html", "0.7"), ("contact.html", "0.8"), ("privacy.html", "0.2"), ("voorwaarden.html", "0.2")]
+    pages += [("en/" + p, pr) for p, pr in pages if bilingual(p)]
     pages += shop.sitemap_urls()
     import datetime
     today = datetime.date.today().isoformat()
     urls = "".join(
-        f"  <url><loc>{d}/{'' if p == 'index.html' else p}</loc><lastmod>{today}</lastmod><priority>{pr}</priority></url>\n"
+        f"  <url><loc>{d}/{'' if p == 'index.html' else 'en/' if p == 'en/index.html' else p}</loc><lastmod>{today}</lastmod><priority>{pr}</priority></url>\n"
         for p, pr in pages)
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")

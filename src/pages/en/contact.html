@@ -1,0 +1,43 @@
+<!--meta {
+  "title": "Contact & directions — Eluneya, Jan Breydelstraat 1 Wevelgem",
+  "description": "Contact Eluneya in Wevelgem via WhatsApp, phone or email. Jan Breydelstraat 1, 8560 Wevelgem. Opening hours and directions, by appointment only.",
+  "breadcrumb": "Contact",
+  "ld_business": true
+} -->
+<main id="inhoud">
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="container">
+      <p class="eyebrow">Contact</p>
+      <h1 class="h-display" id="page-title">Lovely to have you here</h1>
+      <p class="lead">I work by appointment, alongside my other job. That is why a WhatsApp message is the quickest way to reach me; I reply as soon as I can.</p>
+      <div class="btn-group" style="margin-top:32px">
+        <a class="btn btn-dark" href="{{WA_LINK}}" target="_blank" rel="noopener">{{ICON_WHATSAPP}}Send a WhatsApp</a>
+        <a class="btn btn-outline" href="{BASE}afspraak.html">Book an appointment</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Contact details and opening hours">
+    <div class="container">
+      <div class="info-grid">
+        <div class="info-block reveal">
+          <h2>Contact</h2>
+          {{CONTACT_LINES}}
+        </div>
+        <div class="info-block reveal d1">
+          <h2>Opening hours</h2>
+          {{HOURS_LIST}}
+          <p style="margin-top:12px">By appointment only.</p>
+        </div>
+        <div class="info-block reveal d2">
+          <h2>Address</h2>
+          <address>Eluneya<br>{{STREET}}<br>{{POSTAL}} {{CITY}}<br>Belgium</address>
+          <p style="margin-top:20px"><a class="arrow-link" href="https://www.google.com/maps/search/?api=1&amp;query=Jan+Breydelstraat+1+8560+Wevelgem" target="_blank" rel="noopener">Get directions<span class="visually-hidden"> in Google Maps (new window)</span>{{ICON_ARROW}}</a></p>
+          <p style="margin-top:24px;font-size:.85rem">Company and VAT number: {{VAT}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {{CTA_BAND {"title": "Rather book a moment straight away?", "text": "The online calendar shows which times are still free.", "second": false}}}
+</main>

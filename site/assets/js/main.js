@@ -30,7 +30,8 @@
 
     var setOpen = function (open, returnFocus) {
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Menu sluiten' : 'Menu openen');
+      var en = /^en/i.test(doc.lang || '');
+      toggle.setAttribute('aria-label', open ? (en ? 'Close menu' : 'Menu sluiten') : (en ? 'Open menu' : 'Menu openen'));
       menu.classList.toggle('is-open', open);
       header.classList.toggle('menu-open', open);
       body.style.overflow = open ? 'hidden' : '';
