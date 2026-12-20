@@ -1,3 +1,5 @@
+// VERVANGEN door supabase/functions/booking-mails (bevestiging + herinnering, NL/EN).
+// Niet uitrollen; zie docs/OVERSTAP-SALONROUND.md, stap 2.
 // =============================================================================
 // Eluneya — e-mailmelding bij een nieuwe online afspraak (OPTIONEEL)
 //
