@@ -17,7 +17,7 @@ const server = new EmbeddedPostgres({ databaseDir: join(dir, 'pg'), user: 'postg
 await server.initialise(); await server.start(); await server.createDatabase('t');
 const pool = new pg.Pool({ host: '127.0.0.1', port: PG, user: 'postgres', password: 'postgres', database: 't', max: 4 });
 await pool.query(supabaseBootstrapSql({ adminId: ADMIN, userId: USER }));
-for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'shop.sql', 'kassa.sql']) await pool.query(readFileSync(join(repo, 'supabase', f), 'utf8'));
+for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'shop.sql', 'kassa.sql', 'beveiliging.sql', 'leveranciers.sql']) await pool.query(readFileSync(join(repo, 'supabase', f), 'utf8'));
 await pool.query(`insert into public.admins (user_id) values ('${ADMIN}')`);
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -68,6 +68,7 @@ async function rest(method, path, q, body, admin) {
   } catch (e) { await c.query('rollback').catch(() => {}); return [400, { code: e.code, message: e.message }]; } finally { c.release(); }
 }
 
+const CSP = /Content-Security-Policy = "([^"]+)"/.exec(readFileSync(join(repo, 'netlify.toml'), 'utf8'))[1];   // zelfde regels als live
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
@@ -81,7 +82,7 @@ http.createServer(async (req, res) => {
   if (p.endsWith('/')) p += 'index.html';
   const f = join(site, p);
   if (!f.startsWith(site) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end('404'); }
-  res.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(readFileSync(f));
+  res.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', 'content-security-policy': CSP }); res.end(readFileSync(f));
 }).listen(PORT, '127.0.0.1', () => console.log(`KLAAR http://localhost:${PORT}`));
 
 async function stop() { await pool.end().catch(() => {}); await server.stop().catch(() => {}); rmSync(dir, { recursive: true, force: true }); process.exit(0); }

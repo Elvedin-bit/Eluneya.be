@@ -52,6 +52,7 @@ check('X-Content-Type-Options: nosniff', h.get('x-content-type-options') === 'no
 check('X-Frame-Options: SAMEORIGIN', (h.get('x-frame-options') || '').toUpperCase() === 'SAMEORIGIN', h.get('x-frame-options'));
 check('Referrer-Policy aanwezig', !!h.get('referrer-policy'));
 check('Permissions-Policy aanwezig', !!h.get('permissions-policy'));
+check('Content-Security-Policy: enkel eigen scripts', /script-src 'self' 'sha256-/.test(h.get('content-security-policy') || ''), h.get('content-security-policy'));
 const ha = (await fetch(base + '/admin.html')).headers;
 check('admin.html: noindex en no-store', /noindex/.test(ha.get('x-robots-tag') || '') && /no-store/.test(ha.get('cache-control') || ''), `${ha.get('x-robots-tag')} | ${ha.get('cache-control')}`);
 const hf = (await fetch(base + '/assets/fonts/poppins-latin-400-normal.woff2')).headers;

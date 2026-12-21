@@ -484,12 +484,14 @@
       refreshQuote('');
     } else if (m.indexOf('te_veel_boekingen') > -1) {
       showMessage(t('Je hebt al enkele afspraken openstaan. Wil je er nog een bij?', 'You already have several upcoming appointments. Would you like another one?'), 'error', true);
+    } else if (m.indexOf('te_druk') > -1) {
+      showMessage(t('Er worden nu veel afspraken geboekt. Probeer het later opnieuw.', 'Many appointments are being booked right now. Please try again later.'), 'error', true);
     } else if (m.indexOf('onbekende_behandeling') > -1) {
       showMessage(t('Deze behandeling kan momenteel niet online geboekt worden.', 'This treatment cannot be booked online at the moment.'), 'error', true);
     } else if (m.indexOf('ongeldige_gegevens') > -1) {
       showMessage(t('Controleer je naam en e-mailadres en probeer opnieuw.', 'Please check your name and email address and try again.'));
     } else {
-      showMessage(t('Er ging iets mis met de verbinding. Probeer het opnieuw, of', 'Something went wrong with the connection. Please try again, or'), 'error', true);
+      showMessage(t('Er ging iets mis met de verbinding. Probeer het opnieuw.', 'Something went wrong with the connection. Please try again.'), 'error', true);
     }
   }
 

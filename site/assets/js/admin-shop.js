@@ -43,7 +43,7 @@
     if (/violates foreign key constraint.*category|product_categories.*restrict|still referenced/.test(m)) { return 'Deze categorie bevat nog producten. Verplaats of verwijder die eerst.'; }
     if (/geannuleerd_is_definitief/.test(m)) { return 'Een geannuleerde bestelling kan niet heropend worden.'; }
     if (/row-level security|permission denied/.test(m)) { return 'Je hebt geen rechten voor deze actie.'; }
-    if (/relation|schema cache|does not exist/.test(m)) { return 'De shop-tabellen ontbreken nog. Voer eerst supabase/shop.sql uit.'; }
+    if (/schema cache|does not exist/.test(m)) { return 'De shop-tabellen ontbreken nog. Voer eerst supabase/shop.sql uit.'; }
     return 'Opslaan mislukt: ' + m;
   }
   function confirmBtn(btn, label, action) { // dubbele klik om te bevestigen
@@ -244,7 +244,7 @@
     var phone = (o.customer_phone || '').replace(/[^\d+]/g, '').replace(/^0/, '32').replace(/^\+/, '');
     $('so-wa').hidden = !phone;
     $('so-wa').href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hallo ' + o.customer_name.split(' ')[0] + ', bedankt voor je bestelaanvraag ' + o.order_number + ' bij Eluneya.');
-    $('so-mail').href = 'mailto:' + o.customer_email + '?subject=' + encodeURIComponent('Je bestelling ' + o.order_number + ' bij Eluneya');
+    $('so-mail').href = 'mailto:' + encodeURIComponent(o.customer_email).replace('%40', '@') + '?subject=' + encodeURIComponent('Je bestelling ' + o.order_number + ' bij Eluneya');
     $('sh-order-dlg').showModal();
   }
 

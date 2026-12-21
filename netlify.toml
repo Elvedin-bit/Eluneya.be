@@ -9,6 +9,8 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # Enkel eigen scripts, het ene inline script (class "js", via controlegetal) en de vaste supabase-js van admin.html.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://jdfcheqimbxffxldedey.supabase.co; connect-src 'self' https://jdfcheqimbxffxldedey.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 
 # Webshop: een product dat net is toegevoegd heeft nog geen vaste pagina (die komt bij de volgende build).
 # Bestaat /shop/<categorie>/<product>/ als bestand, dan wint dat bestand (geen "force"); anders toont

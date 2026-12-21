@@ -12,7 +12,7 @@
   function when(iso) { return new Date(iso).toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function explain(e) {
     var m = (e && e.message) || '';
-    if (/relation|schema cache|does not exist/.test(m)) { return 'De database kent de mailinglijst nog niet: voer eerst supabase/reclame.sql uit.'; }
+    if (/schema cache|does not exist/.test(m)) { return 'De database kent de mailinglijst nog niet: voer eerst supabase/reclame.sql uit.'; }
     return 'Er ging iets mis: ' + m;
   }
 

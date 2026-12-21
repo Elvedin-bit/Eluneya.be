@@ -29,7 +29,7 @@
   }
   function explain(e) {
     var m = (e && e.message) || '';
-    if (/relation|schema cache|does not exist/.test(m)) { return 'De database kent season specials nog niet: voer eerst supabase/specials.sql uit.'; }
+    if (/schema cache|does not exist/.test(m)) { return 'De database kent season specials nog niet: voer eerst supabase/specials.sql uit.'; }
     if (/season_specials_dates_ok/.test(m)) { return 'De einddatum mag niet vóór de startdatum liggen.'; }
     if (/row-level security|permission denied/.test(m)) { return 'Je hebt geen rechten om season specials te beheren.'; }
     return 'Er ging iets mis: ' + m;
