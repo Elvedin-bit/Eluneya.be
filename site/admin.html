@@ -23,7 +23,7 @@
     .tab { min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; }
     .tab[aria-pressed="true"] { background: var(--charcoal); color: var(--white); border-color: var(--charcoal); }
     .btn-sm { min-height: 40px; padding: 10px 20px; }
-    .week { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .week { scrollbar-width: thin; scrollbar-color: var(--taupe-light) transparent; display: grid; grid-template-columns: repeat(7, minmax(116px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
     .day { border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 140px; background: var(--white); }
     .day.closed { background: repeating-linear-gradient(45deg, var(--cream), var(--cream) 6px, var(--white) 6px, var(--white) 12px); }
     .day.today { border-color: var(--taupe-dark); }
@@ -139,23 +139,105 @@
       dialog::backdrop { background: rgba(8, 6, 5, .75); }
       .input::file-selector-button { font: inherit; font-size: 13px; margin-right: 12px; padding: 4px 14px; border: 1px solid var(--taupe); border-radius: 999px; background: transparent; color: var(--charcoal); cursor: pointer; }
       .prow h3 { font-family: var(--serif); }
+
+      /* Bovenbalk van matglas, zoals het menu van de website */
+      .topbar { position: sticky; top: 0; z-index: 20; background: rgba(20, 16, 13, .72); backdrop-filter: saturate(1.5) blur(22px); -webkit-backdrop-filter: saturate(1.5) blur(22px); border-bottom-color: var(--glass-line); }
+      .topbar .logo { font-size: 22px; }
+      .topbar small { font-family: var(--sans); font-size: 10px; letter-spacing: .28em; color: var(--clay); opacity: 1; }
+
+      /* Kop met foto per tabblad */
+      .admin-hero.page-hero.has-photo { display: block; min-height: 0; padding: 150px 0 36px; }
+      .admin-hero .page-hero-media { top: 0; height: 270px; }
+      .admin-hero .page-hero-media img { object-position: 50% 40%; }
+      .admin-hero img[src*="hoofdmassage"], .admin-hero img[src*="geurbeleving"] { filter: brightness(.72) saturate(.85); }
+      .admin-hero .page-hero-media img { transition: opacity .35s ease; }
+      .admin-hero .h-display { font-size: clamp(1.75rem, 4vw, 3.1rem); }
+      .admin-hero .lead { margin-top: 12px; }
+      @media (min-width: 900px) {
+        .admin-hero.page-hero.has-photo { padding: 84px 0 72px; }
+        .admin-hero .page-hero-media { height: auto; width: 58%; }
+      }
+      .wrap { padding-top: 0; }
+
+      /* Tabbladen: zwevende glazen balk die in beeld blijft; het gouden vlak (::before) schuift mee, op gsm schuift de balk opzij */
+      .view-tabs { position: sticky; top: 76px; z-index: 10; flex-wrap: nowrap; gap: 0; margin-bottom: 28px; padding: 8px; border: 1px solid var(--glass-line); border-radius: 30px; background: linear-gradient(145deg, rgba(245, 225, 200, .12), rgba(245, 225, 200, .03)), rgba(28, 21, 16, .84); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 1px 0 rgba(255, 244, 230, .16), 0 22px 44px -24px rgba(0, 0, 0, .9); overflow-x: auto; scrollbar-width: none; }
+      .view-tabs::-webkit-scrollbar { display: none; }
+      .view-tabs::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 0; width: var(--w, 0); translate: var(--x, 0) 0; border-radius: 22px; background: linear-gradient(150deg, #e0c8ae 0%, var(--clay) 55%, #b1957a 100%); box-shadow: 0 8px 26px -8px rgba(201, 150, 100, .65); transition: translate .5s var(--ease), width .5s var(--ease); }
+      .view-tabs .tab, .view-tabs .tab[aria-pressed="true"] { position: relative; display: grid; justify-items: center; align-content: center; gap: 7px; flex: 1 0 auto; min-width: 92px; min-height: 68px; padding: 10px 12px; border: 0; border-radius: 22px; background: none; font-size: 12px; letter-spacing: .04em; white-space: nowrap; }
+      .view-tabs .tab { color: var(--text-soft); }
+      .view-tabs .tab:hover { color: var(--ivory); background: none; }
+      .view-tabs .tab[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+      .view-tabs svg { width: 22px; height: 22px; fill: none; stroke: var(--clay); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s ease, translate .3s ease; }
+      .view-tabs .tab:hover svg { translate: 0 -2px; }
+      .view-tabs .tab[aria-pressed="true"] svg { stroke: var(--ink); translate: none; }
+      .view-tabs .count { position: absolute; top: 6px; right: 14px; margin: 0; }
+      .tab { transition: background .3s ease, color .3s ease, border-color .3s ease; }
+      .tab:not([aria-pressed="true"], .view-tabs .tab):hover { background: rgba(245, 225, 200, .08); }
+
+      /* Vlakken en lijsten */
+      .panel { background: var(--glass), rgba(20, 16, 13, .8); padding: clamp(22px, 3.4vw, 40px); margin-bottom: 28px; }
+      .panel-head { margin-bottom: 24px; }
+      .panel-head h2 { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+      .panel-head .lead { flex: 1 1 320px; }
+      .login { margin-block: 24px 8vh; }
+      .row, .prow { margin-inline: -14px; padding-inline: 14px; border-bottom: 0; background: linear-gradient(var(--line), var(--line)) 50% 100% / calc(100% - 28px) 1px no-repeat; transition: background-color .3s ease; }
+      .row:hover, .prow:hover { background-color: rgba(245, 225, 200, .05); }
+      .list { padding-top: 8px; }
+      .badge { background: rgba(245, 225, 200, .08); }
+      .prow-thumb, .img-preview, .photo-pick { border-radius: 14px; }
+
+      /* Weekoverzicht */
+      .day { padding: 14px 12px; border-radius: 18px; min-height: 170px; transition: border-color .3s ease; }
+      .day:hover { border-color: rgba(235, 212, 186, .42); }
+      .day.today { border-color: var(--clay); background: linear-gradient(180deg, rgba(201, 174, 147, .16), rgba(20, 16, 13, .55) 60%); }
+      .day.today h3 { color: var(--clay); }
+      .day.closed { background: rgba(20, 16, 13, .3); }
+      .day.closed h3, .day.closed .hrs { opacity: .75; }
+      .appt { padding: 10px 12px; border-radius: 12px; border-left: 2px solid var(--clay); background: rgba(201, 174, 147, .14); }
+      .appt:hover { background: rgba(201, 174, 147, .24); }
+
+      .ks-tile strong, .ks-total strong { font-weight: 300; color: var(--clay); }
+      .ks-tile strong { font-size: 2.1rem; }
+      .ks-tile { padding: 22px 24px; border-color: var(--glass-line); background: rgba(20, 16, 13, .4); }
+
+      /* Vensters */
+      dialog { background: radial-gradient(110% 60% at 85% 0%, #2f241b 0%, var(--cream) 60%); box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .8); }
+      dialog::backdrop { background: rgba(8, 6, 5, .65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+      .dlg-head { padding: 24px 28px; }
+      .dlg-body { padding: 26px 28px 28px; }
+      .admin-footer { margin-top: 40px; padding-block: 28px; }
+      .admin-footer .footer-bottom { padding-block: 0; }
+      body { display: flex; flex-direction: column; }
+      #inhoud { flex: 1 0 auto; }
     }
+    @media (max-width: 480px) { .topbar small { display: none; } .view-tabs .tab, .view-tabs .tab[aria-pressed="true"] { min-height: 58px; gap: 4px; min-width: 84px; } .dlg-head, .dlg-body { padding-inline: 20px; } }
+    @media (prefers-reduced-motion: reduce) { .view-tabs::before, .view-tabs svg { transition: none; } .admin-hero .page-hero-media img { transition: none; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="container">
-      <span class="logo">ELUNEYA<small>Agenda</small></span>
+      <span class="logo">ELUNEYA<small>Beheer</small></span>
       <button class="btn btn-outline-light btn-sm" id="logout" type="button" hidden>Uitloggen</button>
     </div>
   </header>
+
+  <!-- Kop met foto: titel, tekst en foto komen van de knop van het gekozen tabblad (data-title, data-text, data-img) -->
+  <div class="page-hero has-photo admin-hero" id="admin-hero">
+    <div class="page-hero-media"><img id="hero-img" src="assets/img/zee-spiegel-lg.webp" width="1200" height="1800" alt=""></div>
+    <div class="container">
+      <p class="eyebrow" id="hero-eyebrow">Welkom Aida</p>
+      <h1 class="h-display" id="hero-title">Eluneya</h1>
+      <p class="lead" id="hero-text">Log in om je agenda te openen.</p>
+    </div>
+  </div>
 
   <main class="container wrap" id="inhoud">
     <noscript><p class="panel">Deze beheerpagina heeft JavaScript nodig.</p></noscript>
 
     <!-- Inloggen -->
     <form class="panel login" id="login-view" hidden novalidate>
-      <h1 class="h-sub" style="margin-bottom:20px">Inloggen</h1>
+      <h2 class="h-sub" style="margin-bottom:20px">Inloggen</h2>
       <div class="field"><label for="login-email">E-mailadres</label><input class="input" id="login-email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="login-pass">Wachtwoord</label><input class="input" id="login-pass" type="password" autocomplete="current-password" required></div>
       <p class="form-message is-error" id="login-msg" role="alert" hidden></p>
@@ -164,21 +246,21 @@
 
     <!-- Geen toegang / niet ingesteld -->
     <div class="panel login" id="info-view" hidden>
-      <h1 class="h-sub" style="margin-bottom:12px" id="info-title"></h1>
+      <h2 class="h-sub" style="margin-bottom:12px" id="info-title"></h2>
       <p class="lead" id="info-text"></p>
     </div>
 
     <!-- Agenda -->
     <div id="app-view" hidden>
       <div class="tabs view-tabs" role="group" aria-label="Onderdeel">
-        <button class="tab" type="button" data-view="agenda" aria-pressed="true">Agenda</button>
-        <button class="tab" type="button" data-view="kassa" aria-pressed="false">Kassa</button>
-        <button class="tab" type="button" data-view="klanten" aria-pressed="false">Klanten</button>
-        <button class="tab" type="button" data-view="specials" aria-pressed="false">Season specials</button>
-        <button class="tab" type="button" data-view="promos" aria-pressed="false">Promoties</button>
-        <button class="tab" type="button" data-view="mail" aria-pressed="false">Mailinglijst</button>
-        <button class="tab" type="button" data-view="shop" aria-pressed="false">Shop</button>
-        <button class="tab" type="button" data-view="leveranciers" aria-pressed="false">Leveranciers</button>
+        <button class="tab" type="button" data-view="agenda" data-title="Agenda" data-text="Je week, je afspraken en je vrije dagen." data-img="zee-spiegel" data-pos="50% 40%" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Agenda</button>
+        <button class="tab" type="button" data-view="kassa" data-title="Kassa" data-text="Wat je ontving, per dag, maand of kwartaal." data-img="reset-kaars" data-pos="50% 62%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V20l-2.4-1.6L13.2 20l-2.4-1.6L8.4 20 6 18.4z"/><path d="M9 8h6M9 12h6"/></svg>Kassa</button>
+        <button class="tab" type="button" data-view="klanten" data-title="Klanten" data-text="Wie bij jou tot rust kwam." data-img="hoofdmassage" data-pos="50% 48%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.7-4 3.6-6 7.2-6s6.5 2 7.2 6"/></svg>Klanten</button>
+        <button class="tab" type="button" data-view="specials" data-title="Season specials" data-text="Je rituelen van dit seizoen, op de website en in de agenda." data-img="massage-rug" data-pos="50% 45%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5c-4.6 0-8-2.6-8.5-7.2 2.2-.1 4.100.6 5.500 2C9.200 10.500 10.200 7.200 12 4.500c1.800 2.700 2.800 6 3 9.800 1.400-1.400 3.300-2.100 5.500-2-.5 4.600-3.900 7.200-8.500 7.200z"/></svg>Season specials</button>
+        <button class="tab" type="button" data-view="promos" data-title="Promoties" data-text="Een extraatje voor je klanten, vanzelf op tijd zichtbaar." data-img="cupping" data-pos="50% 46%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l1.900 6.600 6.600 1.900-6.600 1.900L12 20.500l-1.900-6.600L3.500 12l6.600-1.900z"/></svg>Promoties</button>
+        <button class="tab" type="button" data-view="mail" data-title="Mailinglijst" data-text="Wie graag nieuws van je krijgt." data-img="zee-samen" data-pos="50% 32%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="6" width="17" height="12.500" rx="2.500"/><path d="M4.500 7.500l7.500 6 7.500-6"/></svg>Mailinglijst</button>
+        <button class="tab" type="button" data-view="shop" data-title="Shop" data-text="Je producten, je voorraad en je bestellingen." data-img="geurbeleving" data-pos="50% 46%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M8.800 11V7.200a3.200 3.200 0 0 1 6.400 0V11"/></svg>Shop<span class="count" id="shop-tab-count" hidden></span></button>
+        <button class="tab" type="button" data-view="leveranciers" data-title="Leveranciers" data-text="Waar je je producten bestelt." data-img="facial-masker" data-pos="50% 42%" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7h10.500v9.500H3.500zM14 10.500h3.700l2.800 3v3H14z"/><circle cx="7.500" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/></svg>Leveranciers</button>
       </div>
 
       <div id="view-agenda">
@@ -224,8 +306,8 @@
       <!-- Klanten (assets/js/admin-klanten.js) -->
       <div id="view-klanten" hidden>
         <section class="panel" aria-labelledby="kl-title">
-          <div class="panel-head"><h2 id="kl-title">Klanten</h2></div>
-          <p class="lead" style="margin-bottom:16px">In je privacytekst staat dat je klantgegevens wist 3 jaar na de laatste afspraak, of vroeger als de klant dat vraagt. Kijk dus af en toe bij “Langer dan 3 jaar geleden”.</p>
+          <h2 class="visually-hidden" id="kl-title">Klanten</h2>
+          <div class="panel-head"><p class="lead">In je privacytekst staat dat je klantgegevens wist 3 jaar na de laatste afspraak, of vroeger als de klant dat vraagt. Kijk dus af en toe bij “Langer dan 3 jaar geleden”.</p></div>
           <div class="tabs" role="group" aria-label="Filter" style="margin-bottom:16px">
             <button class="tab" type="button" id="kl-all" aria-pressed="true">Alle klanten</button>
             <button class="tab" type="button" id="kl-old" aria-pressed="false">Langer dan 3 jaar geleden</button>
@@ -238,11 +320,8 @@
       <!-- Season specials (assets/js/admin-specials.js) -->
       <div id="view-specials" hidden>
         <section class="panel" aria-labelledby="sp-head">
-          <div class="panel-head">
-            <h2 id="sp-head">Season specials</h2>
-            <button class="btn btn-dark btn-sm" type="button" id="sp-new">+ Nieuwe special</button>
-          </div>
-          <p class="lead" style="margin-bottom:16px">Wat je hier opslaat, staat meteen op de website en in de agenda. Met een einddatum verdwijnt een special vanzelf. Bestaande afspraken blijven altijd staan, ook als je een special verbergt of verwijdert.</p>
+          <h2 class="visually-hidden" id="sp-head">Season specials</h2>
+          <div class="panel-head"><p class="lead">Wat je hier opslaat, staat meteen op de website en in de agenda. Met een einddatum verdwijnt een special vanzelf. Bestaande afspraken blijven altijd staan, ook als je een special verbergt of verwijdert.</p><button class="btn btn-dark btn-sm" type="button" id="sp-new">+ Nieuwe special</button></div>
           <p class="form-message is-error" id="sp-msg" role="alert" hidden></p>
           <div class="list" id="sp-list" aria-live="polite"></div>
         </section>
@@ -251,11 +330,8 @@
       <!-- Promoties -->
       <div id="view-promos" hidden>
         <section class="panel" aria-labelledby="promo-title">
-          <div class="panel-head">
-            <h2 id="promo-title">Promoties</h2>
-            <button class="btn btn-dark btn-sm" type="button" id="promo-new">+ Nieuwe promotie</button>
-          </div>
-          <p class="lead" style="margin-bottom:16px">Een promotie verschijnt automatisch op de website vanaf de startdatum en verdwijnt na de einddatum. Je hoeft niets handmatig aan of uit te zetten.</p>
+          <h2 class="visually-hidden" id="promo-title">Promoties</h2>
+          <div class="panel-head"><p class="lead">Een promotie verschijnt automatisch op de website vanaf de startdatum en verdwijnt na de einddatum. Je hoeft niets handmatig aan of uit te zetten.</p><button class="btn btn-dark btn-sm" type="button" id="promo-new">+ Nieuwe promotie</button></div>
           <p class="form-message is-error" id="promo-msg" role="alert" hidden></p>
           <div class="list" id="promo-list" aria-live="polite"></div>
         </section>
@@ -289,8 +365,8 @@
       <!-- Mailinglijst (assets/js/admin-mail.js) -->
       <div id="view-mail" hidden>
         <section class="panel" aria-labelledby="mail-title">
-          <div class="panel-head"><h2 id="mail-title">Mailinglijst</h2><span class="badge plain" id="mail-count"></span></div>
-          <p class="lead" style="margin-bottom:16px">Deze klanten vinkten bij het boeken aan dat ze reclame per mail willen. Stuur enkel reclame naar wie “Ingeschreven” is. Vraagt iemand om te stoppen, klik dan op “Uitschrijven”.</p>
+          <h2 class="visually-hidden" id="mail-title">Mailinglijst</h2>
+          <div class="panel-head"><p class="lead">Deze klanten vinkten bij het boeken aan dat ze reclame per mail willen. Stuur enkel reclame naar wie “Ingeschreven” is. Vraagt iemand om te stoppen, klik dan op “Uitschrijven”.</p><span class="badge plain" id="mail-count"></span></div>
           <p class="form-message is-error" id="mail-msg" role="alert" hidden></p>
           <div class="list" id="mail-list" aria-live="polite"></div>
         </section>
@@ -302,14 +378,18 @@
       <!-- Leveranciers (assets/js/admin-leveranciers.js) -->
       <div id="view-leveranciers" hidden>
         <section class="panel" aria-labelledby="lv-title">
-          <div class="panel-head"><h2 id="lv-title">Leveranciers</h2><button class="btn btn-dark btn-sm" type="button" id="lv-new">+ Nieuwe leverancier</button></div>
-          <p class="lead" style="margin-bottom:16px">Waar je je producten bestelt. Enkel jij ziet deze lijst, ze staat niet op de website.</p>
+          <h2 class="visually-hidden" id="lv-title">Leveranciers</h2>
+          <div class="panel-head"><p class="lead">Enkel jij ziet deze lijst, ze staat niet op de website.</p><button class="btn btn-dark btn-sm" type="button" id="lv-new">+ Nieuwe leverancier</button></div>
           <div class="field"><label for="lv-search">Zoeken</label><input class="input" id="lv-search" type="search" placeholder="Naam, product of plaats"></div>
           <div class="list" id="lv-list" aria-live="polite"></div>
         </section>
       </div>
     </div>
   </main>
+
+  <footer class="site-footer admin-footer">
+    <div class="container footer-bottom"><span>Eluneya beheer</span><nav aria-label="Onderaan"><a href="index.html" target="_blank" rel="noopener">Bekijk de website</a></nav></div>
+  </footer>
 
   <!-- Detail -->
   <dialog id="detail" aria-labelledby="d-title">
@@ -513,5 +593,6 @@
   <!-- Vaste versie met controlegetal: is het bestand ooit gewijzigd, dan weigert de browser het. Zelfde adres als in netlify.toml (CSP). -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="assets/js/admin.js"></script>
+  <script src="assets/js/stof.js"></script>
 </body>
 </html>

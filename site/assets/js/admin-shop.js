@@ -222,8 +222,11 @@
     var r = await db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'nieuw');
     var c = $('sh-new-count'); if (!c) { return; }
     c.textContent = String(r.count || 0); c.hidden = !r.count;
-    var t = document.querySelector('[data-view="shop"]');
-    if (t) { t.dataset.count = r.count || 0; t.textContent = r.count ? 'Shop (' + r.count + ' nieuw)' : 'Shop'; }
+    tabCount(r.count);
+  }
+  function tabCount(n) {                                   // tellertje op het tabblad Shop
+    var t = $('shop-tab-count'); t.hidden = !n;
+    t.textContent = n || ''; t.setAttribute('aria-label', n ? n + ' nieuw' : '');
   }
 
   function openOrder(o) {
@@ -714,8 +717,7 @@
   };
   function countNewSafe() {
     return db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'nieuw').then(function (r) {
-      var t = document.querySelector('[data-view="shop"]');
-      if (t && !r.error) { t.textContent = r.count ? 'Shop (' + r.count + ' nieuw)' : 'Shop'; }
+      if (!r.error) { tabCount(r.count); }
     });
   }
 })();

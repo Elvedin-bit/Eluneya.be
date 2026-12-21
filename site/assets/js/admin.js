@@ -6,7 +6,23 @@
   var $ = function (id) { return document.getElementById(id); };
   var CFG = window.ELUNEYA_CONFIG || {}, DATA = window.ELUNEYA_DATA;
   var views = { login: $('login-view'), info: $('info-view'), app: $('app-view') };
-  function show(name) { Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; }); $('logout').hidden = name !== 'app'; }
+  function show(name) { Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; }); $('logout').hidden = name !== 'app'; hero(name === 'app' ? document.querySelector('[data-view][aria-pressed="true"]') : null); }
+  function slide(tab) {                                    // het gouden vlak onder het gekozen tabblad
+    tab.parentNode.style.setProperty('--x', tab.offsetLeft + 'px');
+    tab.parentNode.style.setProperty('--w', tab.offsetWidth + 'px');
+  }
+  new ResizeObserver(function () { slide(document.querySelector('[data-view][aria-pressed="true"]')); }).observe(document.querySelector('.view-tabs'));
+  function hero(tab) {                                     // foto, titel en tekst van het gekozen tabblad
+    $('hero-eyebrow').textContent = tab ? 'Eluneya beheer' : 'Welkom Aida';
+    $('hero-title').textContent = tab ? tab.dataset.title : 'Eluneya';
+    $('hero-text').textContent = tab ? tab.dataset.text : 'Log in om je agenda te openen.';
+    if (tab) { slide(tab); }
+    var img = $('hero-img'), pos = (tab && tab.dataset.pos) || '', src = 'assets/img/' + (tab ? tab.dataset.img : 'zee-spiegel') + '-lg.webp';
+    if (img.getAttribute('src') === src) { img.style.objectPosition = pos; return; }
+    img.style.opacity = 0;
+    img.onload = img.onerror = function () { img.style.objectPosition = pos; img.style.opacity = 1; };
+    img.src = src;
+  }
   function info(title, text) { $('info-title').textContent = title; $('info-text').textContent = text; show('info'); }
 
   if (!window.supabase || !CFG.supabaseUrl || !CFG.supabaseKey || !DATA) {
@@ -213,13 +229,16 @@
     b.addEventListener('click', function () {
       var v = b.dataset.view;
       document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      hero(b);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2 });
       $('view-agenda').hidden = v !== 'agenda';
       $('view-klanten').hidden = v !== 'klanten';
       $('view-kassa').hidden = v !== 'kassa';
       if (v === 'kassa') { window.ELUNEYA_ADMIN_KASSA.load(); }
       if (v === 'klanten') { window.ELUNEYA_ADMIN_KLANTEN.load(); }
-        $('view-leveranciers').hidden = v !== 'leveranciers';
-        if (v === 'leveranciers') { window.ELUNEYA_ADMIN_LEVERANCIERS.load(); }
+      $('view-leveranciers').hidden = v !== 'leveranciers';
+      if (v === 'leveranciers') { window.ELUNEYA_ADMIN_LEVERANCIERS.load(); }
       $('view-specials').hidden = v !== 'specials';
       $('view-promos').hidden = v !== 'promos';
       $('view-mail').hidden = v !== 'mail';
