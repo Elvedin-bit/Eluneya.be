@@ -84,24 +84,15 @@
   }
 
   var section = document.getElementById('season-specials');
-  var home = document.querySelector('[data-specials-card]');
-  if (!section && !home) { return; }
+  if (!section) { return; }
   window.ELUNEYA_SPECIALS().then(function (list) {
     var any = list && list.length > 0;
-    if (section && any) {
+    if (any) {
       var grid = section.querySelector('.ritual-grid');
       grid.replaceChildren.apply(grid, list.map(card));
       section.hidden = false;
       document.querySelectorAll('[data-specials-link]').forEach(function (a) { a.hidden = false; });
       if (window.location.hash === '#season-specials') { section.scrollIntoView({ behavior: 'instant' }); }   // de sectie was nog leeg toen de pagina opende
-    }
-    if (home && any) {
-      home.querySelector('[data-specials-from]').textContent = t('vanaf € ', 'from € ') +
-        String(Math.min.apply(null, list.map(function (s) { return +s.price_eur; }))).replace('.', ',');
-    }
-    if (home && list && !any) {                    // echt geen specials: drie kaarten naast elkaar
-      home.parentNode.classList.add('is-three');
-      home.remove();
     }
   });
 })();
