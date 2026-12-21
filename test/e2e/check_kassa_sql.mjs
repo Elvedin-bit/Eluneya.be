@@ -34,7 +34,7 @@ try {
   db = new pg.Client({ host: '127.0.0.1', port: PORT, user: 'postgres', password: 'postgres', database: 't' });
   await db.connect();
   await db.query(supabaseBootstrapSql({ adminId: ADMIN, userId: USER }));
-  for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'kassa.sql', 'kassa.sql']) await db.query(sql(f));   // twee keer: herhaalbaar
+  for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'shop.sql', 'shop_demo.sql', 'kassa.sql', 'kassa.sql']) await db.query(sql(f));   // twee keer: herhaalbaar
   await db.query(`insert into public.admins (user_id) values ('${ADMIN}')`);
   await db.query(`set timezone = 'Europe/Brussels'`);
   const b = (await run(`insert into bookings (service_slug,service_name,price_eur,booking_date,start_time,end_time,blocked_until,client_name,client_email)
@@ -70,6 +70,33 @@ try {
   check('terugdraaien', !(await admin('select void_sale($1)', [one.rows[0].id])).err && !(await paid()) && (await list()).at(-1).voided_at);
   check('twee keer terugdraaien kan niet', /onbekende_verkoop/.test((await admin('select void_sale($1)', [one.rows[0].id])).err));
   check('daarna opnieuw afrekenen kan', !(await sell([{ name: 'Mind Control', amount: 40 }], 'cash', 0, 0, b)).err && await paid());
+
+  // Producten en voorraad
+  const prod = (await run(`select id, stock_qty from products where slug = 'soft-amber'`)).rows[0], stock = async () => (await run('select stock_qty from products where id = $1', null, '', [prod.id])).rows[0].stock_qty;
+  const va = (await run(`insert into product_variants (product_id, label, stock_qty) values ($1, 'Test 5 ml', 1) returning id`, null, '', [prod.id])).rows[0].id, vstock = async () => (await run('select stock_qty from product_variants where id = $1', null, '', [va])).rows[0].stock_qty;
+  const line = (o) => [{ name: 'Soft Amber', amount: 178, kind: 'product', qty: 2, ...o }];
+  const p1 = await sell(line({ product_id: prod.id })); s = await get(p1);
+  check('product: voorraad 2 minder, soort en aantal bewaard', await stock() === prod.stock_qty - 2 && s.items[0].kind === 'product' && s.items[0].qty === 2, s);
+  await admin('select void_sale($1)', [p1.rows[0].id]); check('product teruggedraaid: voorraad terug', await stock() === prod.stock_qty);
+  const p2 = await sell(line({ product_id: prod.id, variant_id: va }));
+  check('variant met te weinig voorraad: verkoop lukt, voorraad op 0, product onaangeroerd', !p2.err && await vstock() === 0 && await stock() === prod.stock_qty, p2);
+  await admin('select void_sale($1)', [p2.rows[0].id]); check('variant teruggedraaid: enkel wat echt afgeboekt was', await vstock() === 1);
+  await sell(line({ product_id: prod.id }), null); check('geweigerde verkoop laat voorraad ongemoeid', await stock() === prod.stock_qty);
+  check('verwijderd product houdt verkoop niet tegen', !(await sell(line({ product_id: USER }))).err);
+  for (const [n, o] of [['aantal 0', { qty: 0 }], ['aantal 1,5', { qty: 1.5 }], ['onbekende soort', { kind: 'x' }]]) check('geweigerd: ' + n, !!(await sell(line(o))).err);
+
+  // Afspraak verwijderen
+  const mk = async (h) => (await run(`insert into bookings (service_slug,service_name,price_eur,booking_date,start_time,end_time,blocked_until,client_name) values ('mind-control','Mind Control',40,current_date - 2,$1,$2,$2,'Weg Klant') returning id`, null, '', [h + ':00', h + ':30'])).rows[0].id;
+  const n = async (id) => (await run('select 1 from bookings where id = $1', null, '', [id])).rows.length, del = (f, id) => f('select delete_booking($1)', [id]);
+  const d1 = await mk(10), d2 = await mk(12);
+  check('bezoeker en gewone gebruiker kunnen niet verwijderen', !!(await del(anon, d1)).err && !!(await del(user, d1)).err && await n(d1) === 1);
+  check('betaalde afspraak kan niet verwijderd worden', /afspraak_is_betaald/.test((await del(admin, b)).err) && await n(b) === 1);
+  check('afspraak verwijderd, andere blijft', !(await del(admin, d1)).err && await n(d1) === 0 && await n(d2) === 1);
+  await run(`update bookings set status = 'geannuleerd' where id = $1`, null, '', [d2]); check('geannuleerde afspraak verwijderd', !(await del(admin, d2)).err && await n(d2) === 0);
+  check('twee keer verwijderen geeft melding', /onbekende_afspraak/.test((await del(admin, d1)).err));
+  const d3 = await mk(14), s3 = await sell([{ name: 'X', amount: 1 }], 'cash', 0, 0, d3); await admin('select void_sale($1)', [s3.rows[0].id]);
+  check('na terugdraaien te verwijderen, verkoop blijft staan', !(await del(admin, d3)).err && (await get(s3)).booking_id === null);
+
   await admin(`select erase_client('k@test.invalid')`);
   l = JSON.stringify(await list()); check('klant gewist: verkoop blijft, naam is weg', !/Test Klant/.test(l) && /Gewist/.test(l), l);
 

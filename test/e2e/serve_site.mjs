@@ -17,7 +17,7 @@ const server = new EmbeddedPostgres({ databaseDir: join(dir, 'pg'), user: 'postg
 await server.initialise(); await server.start(); await server.createDatabase('t');
 const pool = new pg.Pool({ host: '127.0.0.1', port: PG, user: 'postgres', password: 'postgres', database: 't', max: 4 });
 await pool.query(supabaseBootstrapSql({ adminId: ADMIN, userId: USER }));
-for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'kassa.sql', 'shop.sql']) await pool.query(readFileSync(join(repo, 'supabase', f), 'utf8'));
+for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'shop.sql', 'kassa.sql']) await pool.query(readFileSync(join(repo, 'supabase', f), 'utf8'));
 await pool.query(`insert into public.admins (user_id) values ('${ADMIN}')`);
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');

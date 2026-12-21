@@ -1,13 +1,17 @@
 -- =============================================================================
 -- Eluneya — eenvoudige kassa (admin.html → "Afrekenen" bij een afspraak en tabblad Kassa)
 --
--- Uitvoeren NA schema.sql. Herhaalbaar; uitvoeren zelf wijzigt geen bestaande gegevens.
+-- Uitvoeren NA schema.sql en shop.sql. Herhaalbaar; uitvoeren zelf wijzigt geen bestaande gegevens.
 --
 --   * Dit is een overzicht van ontvangsten, GEEN gecertificeerde kassa en geen facturatie.
 --   * Een verkoop wordt nooit aangepast of gewist, enkel teruggedraaid (blijft zichtbaar).
 --   * voucher_eur = deel betaald met een eerder verkochte cadeaubon; dat geld kwam al binnen bij de verkoop
 --     van de bon en telt dus niet mee in paid_eur.
 --   * Cash wordt afgerond op 5 cent, andere betaalwijzen niet.
+--   * Lijnen hebben een soort (dienst, product, cadeaubon, korting) voor de aparte totalen.
+--   * Een product uit de shop met bijgehouden voorraad wordt afgeboekt; terugdraaien zet hetzelfde aantal terug.
+--     Te weinig voorraad houdt een verkoop niet tegen (de klant staat er met het product): de voorraad stopt op 0.
+--   * delete_booking() verwijdert een afspraak definitief; een betaalde afspraak kan niet verwijderd worden.
 --   * In een verkoop staat geen klantnaam; die komt uit de afspraak en verdwijnt mee als de klant gewist wordt.
 -- =============================================================================
 create table if not exists public.sales (
@@ -16,7 +20,7 @@ create table if not exists public.sales (
   created_at  timestamptz not null default now(),
   sale_date   date not null,
   booking_id  uuid references public.bookings(id) on delete set null,
-  items       jsonb not null,                                  -- [{"name": "...", "amount": 40.00}], korting = negatief
+  items       jsonb not null,                                  -- [{"name", "amount" (hele lijn, korting = negatief), "kind", "qty", en bij voorraad "stock", "id", "taken"}]
   total_eur   numeric(8,2) not null check (total_eur >= 0),
   voucher_eur numeric(8,2) not null default 0 check (voucher_eur >= 0 and voucher_eur <= total_eur),
   method      text check (method in ('cash', 'kaart', 'app', 'overschrijving')),   -- leeg = volledig met cadeaubon (of 0 euro)
@@ -51,6 +55,10 @@ declare
   v_status  text;
   v_paid    timestamptz;
   v_id      uuid;
+  v_qty     integer;
+  v_ref     uuid;
+  v_old     integer;
+  v_line    jsonb;
 begin
   if not public.is_admin() then raise exception 'geen_toegang'; end if;
   if v_date > v_today then raise exception 'datum_in_toekomst'; end if;
@@ -59,8 +67,28 @@ begin
     if jsonb_typeof(v_i -> 'amount') is distinct from 'number' or char_length(btrim(coalesce(v_i ->> 'name', ''))) not between 1 and 120 then raise exception 'ongeldige_lijnen'; end if;
     v_amount := round((v_i ->> 'amount')::numeric, 2);
     if abs(v_amount) > 10000 then raise exception 'ongeldige_lijnen'; end if;
+    v_qty := coalesce((v_i ->> 'qty')::integer, 1);
+    if v_qty not between 1 and 99 or coalesce(v_i ->> 'kind', 'dienst') not in ('dienst', 'product', 'cadeaubon', 'korting') then raise exception 'ongeldige_lijnen'; end if;
     v_total := v_total + v_amount;
-    v_items := v_items || jsonb_build_object('name', btrim(v_i ->> 'name'), 'amount', v_amount);
+    v_line := jsonb_build_object('name', btrim(v_i ->> 'name'), 'amount', v_amount, 'qty', v_qty, 'kind', coalesce(v_i ->> 'kind', 'dienst'));
+    -- Voorraad afboeken: bij de variant als er een gekozen is, anders bij het product. Een fout verderop draait dit mee terug.
+    v_old := null;
+    if v_i ->> 'variant_id' is not null then
+      v_ref := (v_i ->> 'variant_id')::uuid;
+      select v.stock_qty into v_old from public.product_variants v where v.id = v_ref for update;
+      if v_old is not null then
+        update public.product_variants set stock_qty = greatest(v_old - v_qty, 0) where id = v_ref;
+        v_line := v_line || jsonb_build_object('stock', 'variant', 'id', v_ref, 'taken', least(v_old, v_qty));
+      end if;
+    elsif v_i ->> 'product_id' is not null then
+      v_ref := (v_i ->> 'product_id')::uuid;
+      select p.stock_qty into v_old from public.products p where p.id = v_ref and p.track_stock for update;
+      if v_old is not null then
+        update public.products set stock_qty = greatest(v_old - v_qty, 0) where id = v_ref;
+        v_line := v_line || jsonb_build_object('stock', 'product', 'id', v_ref, 'taken', least(v_old, v_qty));
+      end if;
+    end if;
+    v_items := v_items || v_line;
   end loop;
   if v_total < 0 then raise exception 'negatief_totaal'; end if;
   if v_voucher < 0 or v_voucher > v_total then raise exception 'ongeldige_cadeaubon'; end if;
@@ -91,11 +119,39 @@ set search_path = ''
 as $$
 declare
   v_booking uuid;
+  v_items   jsonb;
+  v_i       jsonb;
 begin
   if not public.is_admin() then raise exception 'geen_toegang'; end if;
-  update public.sales s set voided_at = now() where s.id = p_id and s.voided_at is null returning s.booking_id into v_booking;
+  update public.sales s set voided_at = now() where s.id = p_id and s.voided_at is null returning s.booking_id, s.items into v_booking, v_items;
   if not found then raise exception 'onbekende_verkoop'; end if;
   update public.bookings b set paid_at = null where b.id = v_booking;
+  for v_i in select * from jsonb_array_elements(v_items) loop
+    if v_i ->> 'stock' = 'variant' then
+      update public.product_variants v set stock_qty = least(v.stock_qty + (v_i ->> 'taken')::integer, 100000)
+       where v.id = (v_i ->> 'id')::uuid and v.stock_qty is not null;
+    elsif v_i ->> 'stock' = 'product' then
+      update public.products p set stock_qty = least(p.stock_qty + (v_i ->> 'taken')::integer, 100000) where p.id = (v_i ->> 'id')::uuid;
+    end if;
+  end loop;
+end;
+$$;
+
+create or replace function public.delete_booking(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_paid timestamptz;
+begin
+  if not public.is_admin() then raise exception 'geen_toegang'; end if;
+  select b.paid_at into v_paid from public.bookings b where b.id = p_id for update;
+  if not found then raise exception 'onbekende_afspraak'; end if;
+  if v_paid is not null then raise exception 'afspraak_is_betaald'; end if;
+  delete from public.bookings b where b.id = p_id;
 end;
 $$;
 
@@ -117,7 +173,9 @@ $$;
 
 revoke all on function public.record_sale(jsonb, text, numeric, date, uuid) from public, anon;
 revoke all on function public.void_sale(uuid) from public, anon;
+revoke all on function public.delete_booking(uuid) from public, anon;
 revoke all on function public.sales_list(date, date) from public, anon;
 grant execute on function public.record_sale(jsonb, text, numeric, date, uuid) to authenticated;
 grant execute on function public.void_sale(uuid) to authenticated;
+grant execute on function public.delete_booking(uuid) to authenticated;
 grant execute on function public.sales_list(date, date) to authenticated;

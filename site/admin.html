@@ -73,8 +73,12 @@
     .photo-pick img { width: 100%; height: 100%; object-fit: cover; }
     .photo-pick[aria-pressed="true"] { border-color: var(--taupe-dark); box-shadow: 0 0 0 2px var(--taupe-dark); }
     #sp-dialog summary { cursor: pointer; }
-    .ks-line { display: grid; grid-template-columns: 1fr auto 92px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .ks-line { display: grid; grid-template-columns: 1fr auto auto 92px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
     .ks-line .icon-btn { width: 40px; height: 40px; }
+    .ks-qty { width: 58px; padding-inline: 10px; text-align: center; }
+    @media (max-width: 520px) { .ks-line { grid-template-columns: auto auto 1fr 40px; padding-bottom: 10px; } .ks-line .ks-name { grid-column: 1 / -1; } .ks-line .ks-sign:nth-child(2) { grid-column: 2; } }
+    .ks-tile .hint { margin-top: 8px; }
+    .ks-tile .hint:first-child { margin-top: 0; }
     .ks-sign { color: var(--text-soft); white-space: nowrap; }
     .ks-total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; margin: 4px 0 12px; border-block: 1px solid var(--line); }
     .ks-total strong { font-size: 1.7rem; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -262,13 +266,18 @@
           <div class="panel-head">
             <h2 id="ks-month">Kassa</h2>
             <div class="tabs">
-              <button class="icon-btn" type="button" id="ks-prev" aria-label="Vorige maand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="icon-btn" type="button" id="ks-next" aria-label="Volgende maand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="icon-btn" type="button" id="ks-prev" aria-label="Vorige periode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button class="icon-btn" type="button" id="ks-next" aria-label="Volgende periode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
               <button class="btn btn-outline btn-sm" type="button" id="ks-csv" disabled>Download voor boekhouder</button>
               <button class="btn btn-dark btn-sm" type="button" id="ks-new">+ Losse verkoop</button>
             </div>
           </div>
           <p class="lead" style="margin-bottom:16px">Een afspraak afrekenen doe je in de agenda: open de afspraak en klik op “Afrekenen”.</p>
+          <div class="tabs" id="ks-periods" role="group" aria-label="Periode" style="margin-bottom:16px">
+            <button class="tab" type="button" data-period="dag" aria-pressed="false">Dag</button>
+            <button class="tab" type="button" data-period="maand" aria-pressed="true">Maand</button>
+            <button class="tab" type="button" data-period="kwartaal" aria-pressed="false">Kwartaal</button>
+          </div>
           <div class="ks-sum" id="ks-sum"></div>
           <p class="form-message is-error" id="ks-list-msg" role="alert" hidden></p>
           <div id="ks-list" aria-live="polite"></div>
@@ -296,10 +305,12 @@
     <div class="dlg-head"><h2 id="d-title">Afspraak</h2><button class="icon-btn" type="button" data-close aria-label="Sluiten">✕</button></div>
     <div class="dlg-body">
       <dl class="details" id="d-info"></dl>
+      <p class="hint" id="d-hint" style="margin-top:16px">Annuleren: de afspraak blijft bij “Geannuleerd” staan. Verwijderen: ze is definitief weg. De klant krijgt hiervan geen bericht.</p>
       <p class="form-message is-error" id="d-msg" role="alert" hidden></p>
       <div class="dlg-actions">
         <a class="btn btn-outline btn-sm" id="d-wa" target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn btn-outline btn-sm" id="d-mail">E-mail</a>
+        <button class="btn btn-danger btn-sm" type="button" id="d-delete">Verwijderen</button>
         <button class="btn btn-danger btn-sm" type="button" id="d-cancel">Annuleren</button>
         <button class="btn btn-dark btn-sm" type="button" id="d-pay">Afrekenen</button>
       </div>
@@ -318,6 +329,7 @@
           <div class="field"><label for="ks-voucher">Met cadeaubon <span class="hint">(€)</span></label><input class="input" id="ks-voucher" inputmode="decimal" placeholder="0,00"></div>
           <div class="field"><label for="ks-date">Datum</label><input class="input" id="ks-date" type="date" required></div>
         </div>
+        <p class="hint" id="ks-short" role="status"></p>
         <div class="ks-total"><span>Te betalen<br><span class="hint" id="ks-round"></span></span><strong id="ks-due"></strong></div>
         <div class="tabs" id="ks-methods" role="group" aria-label="Hoe betaalt de klant?">
           <button class="tab" type="button" data-method="cash">Cash</button>
@@ -600,10 +612,26 @@
       $('d-wa').hidden = !phone; $('d-wa').href = 'https://wa.me/' + phone;
       $('d-mail').hidden = !b.client_email; $('d-mail').href = 'mailto:' + (b.client_email || '');
       $('d-pay').hidden = $('d-cancel').hidden = b.status !== 'bevestigd' || !!b.paid_at;   // betaald: eerst terugdraaien in de kassa
+      $('d-delete').hidden = !!b.paid_at;
+      $('d-hint').textContent = b.paid_at ? 'Deze afspraak is betaald. Annuleren of verwijderen kan pas als je de betaling terugdraait in het tabblad Kassa.' : b.status !== 'bevestigd' ? 'Verwijderen haalt de afspraak definitief weg.' : 'Annuleren: de afspraak blijft bij “Geannuleerd” staan. Verwijderen: ze is definitief weg. De klant krijgt hiervan geen bericht.';
       $('d-cancel').textContent = 'Annuleren'; $('d-cancel').dataset.confirm = '';
+      $('d-delete').textContent = 'Verwijderen'; $('d-delete').dataset.confirm = '';
       $('detail').showModal();
     }
     $('d-pay').addEventListener('click', function () { $('detail').close(); window.ELUNEYA_ADMIN_KASSA.open(state.current); });
+    $('d-delete').addEventListener('click', async function () {
+      var btn = this;
+      if (!btn.dataset.confirm) { btn.dataset.confirm = '1'; btn.textContent = 'Definitief? Klik opnieuw'; return; }
+      btn.disabled = true;
+      var r = await db.rpc('delete_booking', { p_id: state.current.id });
+      btn.disabled = false;
+      if (r.error) {
+        msg('d-msg', /afspraak_is_betaald/.test(r.error.message) ? 'Deze afspraak is betaald. Draai eerst de betaling terug in het tabblad Kassa.' :
+          /onbekende_afspraak/.test(r.error.message) ? 'Deze afspraak is al verwijderd.' : 'Verwijderen mislukt: ' + r.error.message);
+        return;
+      }
+      $('detail').close(); refresh();
+    });
     $('d-cancel').addEventListener('click', async function () {
       var btn = this;
       if (!btn.dataset.confirm) { btn.dataset.confirm = '1'; btn.textContent = 'Zeker? Klik opnieuw'; return; }
