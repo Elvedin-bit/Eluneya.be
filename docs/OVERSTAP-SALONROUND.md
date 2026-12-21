@@ -80,3 +80,12 @@ Zolang stap 5 niet gebeurd is, verstuurt de database niets: boeken blijft gewoon
 - Aida de nieuwe admin-link geven: `https://www.eluneya.be/admin.html` (login blijft hetzelfde).
 - Google-bedrijfsprofiel, Instagram-bio en andere links nakijken.
 - SalonRound pas opzeggen als de nieuwe site een paar dagen goed draait en de gegevens bewaard zijn.
+
+## Vóór het opzeggen van SalonRound — cadeaubonnen en webwinkel
+
+De knoppen "Cadeaubonnen" en "Webwinkel" op de nieuwe site openen nog pagina's van SalonRound
+(`shop_links()` in `src/build.py`). Ze werken niet meer zodra het SalonRound-abonnement stopt. Vóór het opzeggen:
+
+- Lijst van openstaande cadeaubonnen (code, bedrag, vervaldatum) uit SalonRound bewaren: ze blijven 2 jaar geldig.
+- Producten in de eigen shop zetten; de knop Webwinkel verwijst dan vanzelf naar `/shop/`.
+- Eigen verkoop van cadeaubonnen voorzien of de knop weghalen.

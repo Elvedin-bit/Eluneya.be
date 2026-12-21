@@ -184,15 +184,25 @@ update public.treatments set active = false;
 insert into public.treatments (slug, name, duration_min, price_eur) values
 -- @services-start
   ('intakegesprek', 'Intakegesprek', 30, 0.00),
-  ('melt-away', 'Melt Away', 60, 55.00),
-  ('higher-self', 'Higher Self', 75, 75.00),
-  ('go-within', 'Go Within', 90, 95.00),
-  ('iron-back-mind-reset', 'Iron back & mind reset', 60, 65.00),
-  ('back-in-control', 'Back in control', 45, 50.00),
+  ('melt-away', 'Melt Away', 45, 55.00),
+  ('higher-self', 'Higher Self', 60, 75.00),
+  ('go-within', 'Go Within', 75, 95.00),
+  ('iron-back-mind-reset', 'Iron back & mind reset', 50, 65.00),
+  ('back-in-control', 'Back in control', 40, 50.00),
   ('mind-control', 'Mind control', 30, 40.00),
   ('inner-balance-facial', 'Inner balance facial', 60, 75.00),
   ('heart-harmony-facial', 'Heart harmony facial', 75, 85.00),
-  ('grounding-glow-facial', 'Grounding glow facial', 90, 105.00)
+  ('grounding-glow-facial', 'Grounding glow facial', 90, 105.00),
+  ('emotional-reset', 'Emotional reset', 45, 50.00),
+  ('mindful-hair-flow', 'Mindful hair flow', 60, 60.00),
+  ('nervous-system-reset', 'Nervous system reset', 75, 70.00),
+  ('back-bliss-therapy', 'Back bliss therapy', 60, 75.00),
+  ('full-body-tapping', 'Full body tapping', 60, 85.00),
+  ('deep-tissue-twist', 'Deep tissue twist', 75, 95.00),
+  ('deep-tissue-twist-90', 'Deep tissue twist (90 min)', 90, 110.00),
+  ('energetic-reset', 'Energetic reset', 90, 111.00),
+  ('her-inner-light', 'Her inner light', 240, 222.00),
+  ('my-aura-moment', 'My aura moment', 60, 0.00)
 -- @services-end
 on conflict (slug) do update
   set name = excluded.name, duration_min = excluded.duration_min, price_eur = excluded.price_eur, active = true;
@@ -200,7 +210,8 @@ on conflict (slug) do update
 delete from public.opening_hours;
 insert into public.opening_hours (dow, opens, closes) values
 -- @hours-start
-  (1, '18:30', '20:30'),
+  (0, '10:00', '16:00'),
+  (1, '19:00', '21:00'),
   (3, '13:00', '21:00'),
   (5, '18:30', '20:30'),
   (6, '15:30', '20:30')

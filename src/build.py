@@ -33,7 +33,7 @@ SITE = {
     "domain": "https://www.eluneya.be",
     "name": "Eluneya",
     "owner": "Aida",
-    "legal_name": "[IN TE VULLEN: juridische naam, bv. voor- en achternaam bij een eenmanszaak]",
+    "legal_name": "Aida Alagić",   # KBO Public Search, 21/12/2026: natuurlijk persoon, actief
     "street": "Jan Breydelstraat 1",
     "postal": "8560",
     "city": "Wevelgem",
@@ -51,7 +51,7 @@ SITE = {
 }
 
 # CONTROLEREN: openingsuren komen uit de oude index (dow: 0 = zondag … 6 = zaterdag, zoals JavaScript)
-HOURS = {1: ("18:30", "20:30"), 3: ("13:00", "21:00"), 5: ("18:30", "20:30"), 6: ("15:30", "20:30")}
+HOURS = {0: ("10:00", "16:00"), 1: ("19:00", "21:00"), 3: ("13:00", "21:00"), 5: ("18:30", "20:30"), 6: ("15:30", "20:30")}
 DAY_NAMES = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"]
 SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
@@ -92,30 +92,36 @@ CATEGORIES = [
         ],
     },
     {
-        "id": "season-specials", "title": "Season specials",
-        "intro": "Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat.",
-        "intro_en": "Seasonal rituals where body, energy and calm come together. Every ritual starts on the vibration plate.",
+        "id": "season-specials", "title": "Season specials", "cards": True,
+        "intro": "Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat. Geldig in oktober, november en december.",
+        "intro_en": "Seasonal rituals where body, energy and calm come together. Every ritual starts on the vibration plate. Available in October, November and December.",
         "items": [
-            {"slug": "melt-away", "name": "Melt Away", "duration": 60, "price": 55, "show_duration": False,
+            {"slug": "melt-away", "name": "Melt Away", "duration": 45, "price": 55, "show_duration": True, "photo": "reset-kaars",
+             "desc": "Een ontspannende rugmassage met cupping en hot stone terwijl je op de trilplaat ligt. Met wierook wordt je energie gereinigd, zodat je nervus vagus weer in balans komt.",
+             "desc_en": "A relaxing back massage with cupping and hot stones while you lie on the vibration plate. Incense cleanses your energy to bring your vagus nerve back into balance.",
              "includes": ["Trilplaat", "Rugmassage", "Cupping", "Hotstone", "Energetische reset met wierook"],
              "includes_en": ["Vibration plate", "Back massage", "Cupping", "Hot stone", "Energetic reset with incense"]},
-            {"slug": "higher-self", "name": "Higher Self", "duration": 75, "price": 75, "show_duration": False,
+            {"slug": "higher-self", "name": "Higher Self", "duration": 60, "price": 75, "show_duration": True, "photo": "massage-hoofd",
+             "desc": "Een gelaatsverzorging en hoofdmassage terwijl je op de trilplaat ligt en je stress wegsmelt, ondersteund met aromatherapie en hartchakra-healing.",
+             "desc_en": "Facial care and a head massage while you lie on the vibration plate and your stress melts away, supported by aromatherapy and heart chakra healing.",
              "includes": ["Trilplaat", "Gelaatsverzorging", "Hoofdmassage", "Hartchakra-healing", "Aromatherapie"],
              "includes_en": ["Vibration plate", "Facial care", "Head massage", "Heart chakra healing", "Aromatherapy"]},
-            {"slug": "go-within", "name": "Go Within", "duration": 90, "price": 95, "show_duration": False,
-             "includes": ["Trilplaat", "Hoofd-, nek- en schoudermassage", "Voetreflexologie", "Rootchakra-healing", "Meditatie & reflectie"],
+            {"slug": "go-within", "name": "Go Within", "duration": 75, "price": 95, "show_duration": True, "photo": "binnen-strand",
+             "desc": "Een hoofd-, nek- en schoudermassage op de trilplaat, met aandacht voor je wortelchakra. Met meditatie, zelfreflectie en voetreflexologie vertraag je, keer je naar binnen en omarm je jezelf.",
+             "desc_en": "A head, neck and shoulder massage on the vibration plate, with attention to your root chakra. Through meditation, self-reflection and foot reflexology you slow down, turn inward and embrace yourself.",
+             "includes": ["Trilplaat", "Hoofd-, nek- en schoudermassage", "Voetreflexologie", "Wortelchakra-healing", "Meditatie & reflectie"],
              "includes_en": ["Vibration plate", "Head, neck and shoulder massage", "Foot reflexology", "Root chakra healing", "Meditation & reflection"]},
         ],
     },
     {
-        "id": "gentleman-reset", "title": "Gentleman Reset",
+        "id": "back-reset", "title": "Back Reset",
         "intro": "Massages voor wie spanning meedraagt in rug, nek of hoofd en even helemaal wil resetten.",
         "intro_en": "Massages for anyone carrying tension in their back, neck or head who wants a complete reset.",
         "items": [
-            {"slug": "iron-back-mind-reset", "name": "Iron back & mind reset", "duration": 60, "price": 65, "show_duration": True,
+            {"slug": "iron-back-mind-reset", "name": "Iron back & mind reset", "duration": 50, "price": 65, "show_duration": True,
              "desc": "Een deeptissue rugmassage, inclusief gelaat en hoofd.",
              "desc_en": "A deep tissue back massage, including face and head."},
-            {"slug": "back-in-control", "name": "Back in control", "duration": 45, "price": 50, "show_duration": True,
+            {"slug": "back-in-control", "name": "Back in control", "duration": 40, "price": 50, "show_duration": True,
              "desc": "Een intuïtieve rugmassage waarbij op gevoel en volgens jouw noden de juiste massagetechnieken worden ingezet en knopen worden losgemaakt.",
              "desc_en": "An intuitive back massage in which the right techniques are chosen by feel and to your needs, releasing knots along the way."},
             {"slug": "mind-control", "name": "Mind control", "duration": 30, "price": 40, "show_duration": True,
@@ -137,6 +143,62 @@ CATEGORIES = [
             {"slug": "grounding-glow-facial", "name": "Grounding glow facial", "duration": 90, "price": 105, "show_duration": True,
              "desc": "Een zachte, voedende gelaatsbehandeling met een stevig collageenmasker, terwijl je rootchakra (het energiepunt voor veiligheid, stevigheid en zelfvertrouwen) aandacht krijgt. Tijdens de rustgevende voetmassage land je volledig terug in je lichaam.",
              "desc_en": "A gentle, nourishing facial with a firming collagen mask, while your root chakra (the energy centre of safety, stability and self-confidence) receives attention. During the soothing foot massage you land fully back in your body."},
+        ],
+    },
+    {
+        "id": "head-massage", "title": "Head massage",
+        "intro": "Hoofdmassages brengen rust in je hoofd en ontspanning in je zenuwstelsel.",
+        "intro_en": "Head massages bring calm to your mind and relaxation to your nervous system.",
+        "items": [
+            {"slug": "emotional-reset", "name": "Emotional reset", "duration": 45, "price": 50, "show_duration": True,
+             "desc": "In deze liefdevolle hoofdmassage hoef je niets te doen, niets uit te leggen en niets vast te houden. Een zacht maar diepgaand ritueel waarin spanning mag smelten en emoties ruimte krijgen. Langzame, intuïtieve aanrakingen nodigen je lichaam uit om los te laten wat te zwaar is geworden. Aromatherapie verbindt deze ervaring met het 1e, 2e en 4e chakra.",
+             "desc_en": "In this loving head massage there is nothing to do, nothing to explain and nothing to hold on to. A gentle yet profound ritual in which tension can melt and emotions are given space. Slow, intuitive touch invites your body to let go of what has become too heavy. Aromatherapy connects the experience with the 1st, 2nd and 4th chakra."},
+            {"slug": "mindful-hair-flow", "name": "Mindful hair flow", "duration": 60, "price": 60, "show_duration": True,
+             "desc": "Soms zit je hoofd zó vol dat denken niet meer helpt. In deze herstellende hoofdmassage komen ontspanning en verzorging samen: aangepaste massagetechnieken en aromatherapie activeren de hoofdhuid en stimuleren de doorbloeding. Ik werk met hair tools, voedende producten voor de haarwortels en een subtiele hair pulling-techniek die spanning loslaat. Afgestemd op stress en haaruitval.",
+             "desc_en": "Sometimes your head is so full that thinking no longer helps. This restorative head massage combines relaxation and care: tailored massage techniques and aromatherapy activate the scalp and stimulate circulation. I work with hair tools, nourishing products for the hair roots and a subtle hair pulling technique that releases tension. Tailored to stress and hair loss."},
+            {"slug": "nervous-system-reset", "name": "Nervous system reset", "duration": 75, "price": 70, "show_duration": True,
+             "desc": "Deze hoofdmassage is speciaal ontworpen om je nervus vagus te stimuleren, de zenuw die je lichaam helpt kalmeren. Zachte, ritmische aanrakingen van hoofd, nek, slapen en haarwortels, ondersteund met bodytapping, begeleide meditatie en rustgevende lavendelolie.",
+             "desc_en": "This head massage is specially designed to stimulate your vagus nerve, the nerve that helps your body calm down. Gentle, rhythmic touch of the head, neck, temples and hair roots, supported by body tapping, guided meditation and soothing lavender oil."},
+        ],
+    },
+    {
+        "id": "body-massage", "title": "Body massage",
+        "intro": "Lichaamsmassages die spanning in je spieren helpen loslaten en je tot rust brengen.",
+        "intro_en": "Body massages that help release tension in your muscles and bring you to rest.",
+        "items": [
+            {"slug": "back-bliss-therapy", "name": "Back bliss therapy", "duration": 60, "price": 75, "show_duration": True,
+             "desc": "Een rugscrub, gevolgd door een pakking (chocolade of een andere keuze) terwijl de achterkant van je benen gemasseerd wordt. Afgewerkt met een hot stone-rugmassage en een hoofdmassage.",
+             "desc_en": "A back scrub followed by a body wrap (chocolate or another choice) while the backs of your legs are massaged. Finished with a hot stone back massage and a head massage."},
+            {"slug": "full-body-tapping", "name": "Full body tapping", "duration": 60, "price": 85, "show_duration": True,
+             "desc": "Een ontspannende lichaamsmassage met zachte, ritmische tikjes op verschillende delen van het lichaam. Zo laat je spanning los, stroomt je energie door en komt je zenuwstelsel tot rust.",
+             "desc_en": "A relaxing body massage with gentle, rhythmic taps on different parts of the body, to release tension, let your energy flow and calm your nervous system."},
+            {"slug": "deep-tissue-twist", "name": "Deep tissue twist", "duration": 75, "price": 95, "show_duration": True,
+             "desc": "Een volledige deep tissue-massage van de achterkant van je lichaam, afgewerkt met een hoofd-, nek- en oormassage. Dit is een stevigere massage, niet geschikt voor een gevoelige huid.",
+             "desc_en": "A full deep tissue massage of the back of your body, finished with a head, neck and ear massage. This is a firmer massage, not suitable for sensitive skin."},
+            {"slug": "deep-tissue-twist-90", "name": "Deep tissue twist (90 min)", "duration": 90, "price": 110, "show_duration": True,
+             "desc": "Dezelfde stevige deep tissue-massage, met een kwartier extra.",
+             "desc_en": "The same firm deep tissue massage, with an extra quarter of an hour."},
+            {"slug": "energetic-reset", "name": "Energetic reset", "duration": 90, "price": 111, "show_duration": True,
+             "desc": "Een marmapuntmassage, gevolgd door een aura reading en het in balans brengen van de eerste 7 chakra's, gecombineerd met aromatherapie en soundhealing. Om geblokkeerde energie vrij te laten en je innerlijke kracht weer op te wekken.",
+             "desc_en": "A marma point massage followed by an aura reading and the balancing of the first 7 chakras, combined with aromatherapy and sound healing. To release blocked energy and reawaken your inner strength."},
+        ],
+    },
+    {
+        "id": "eluneya-reset", "title": "Eluneya Reset",
+        "intro": "Een halve dag diepe ontspanning, herverbinding en innerlijke balans.",
+        "intro_en": "Half a day of deep relaxation, reconnection and inner balance.",
+        "items": [
+            {"slug": "her-inner-light", "name": "Her inner light", "duration": 240, "price": 222, "show_duration": True,
+             "desc": "Een uitnodiging om helemaal uit de doe-modus te stappen en terug te keren naar jezelf, op jouw tempo. We beginnen met een warm voetbad, een kruidenthee en een wellnesshapje. Daarna volgen een volledige lichaamsmassage, een verzorgende facial en een ontspannende haar- en hoofdmassage. We sluiten af met een visualisatieoefening en yin yoga.",
+             "desc_en": "An invitation to step out of doing mode completely and return to yourself, at your own pace. We begin with a warm foot bath, herbal tea and a wellness snack. A full body massage, a nourishing facial and a relaxing hair and head massage follow. We close with a visualisation exercise and yin yoga."},
+        ],
+    },
+    {
+        # Niet in de prijslijst: staat als eigen blok (Geurbeleving) onderaan de pagina Behandelingen.
+        "id": "discover-your-aura", "title": "Discover your aura", "in_menu": False, "intro": "",
+        "items": [
+            # Duurt "ongeveer een klein uurtje": de agenda houdt 60 min vrij.
+            {"slug": "my-aura-moment", "name": "My aura moment", "duration": 60, "price": 0, "show_duration": True},
         ],
     },
 ]
@@ -233,7 +295,7 @@ def hours_list(cls="hours"):
 
 def hours_compact():
     return "<ul class=\"hours\">" + "".join(
-        f'<li><span>{day_name(d)[:2]}</span> <span>{HOURS[d][0]} – {HOURS[d][1]}</span></li>' for d in [1, 3, 5, 6]) + "</ul>"
+        f'<li><span>{day_name(d)[:2]}</span> <span>{HOURS[d][0]} – {HOURS[d][1]}</span></li>' for d in [1, 2, 3, 4, 5, 6, 0] if d in HOURS) + "</ul>"
 
 
 def wa_link(text=None):
@@ -307,11 +369,40 @@ def header(active, path="index.html"):
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="{L("Menu openen", "Open menu")}"><span></span><span></span><span></span></button>
   </div>
   <nav class="mobile-menu" id="mobile-menu" aria-label="{L("Mobiel menu", "Mobile menu")}">
-    {mobile_links}
+    {mobile_links}{"".join(ext_link(l, h) for l, h in shop_links())}
     <a class="btn btn-dark" href="{{BASE}}afspraak.html">{book}</a>
     <p class="menu-meta">{SITE['street']}, {SITE['city']} · {L("op afspraak", "by appointment")}</p>
   </nav>
 </header>"""
+
+
+def shop_links():
+    """Cadeaubonnen en webwinkel lopen nog via SalonRound (zie docs/OVERSTAP-SALONROUND.md).
+    Zodra de eigen shop producten heeft, verwijst Webwinkel naar /shop/."""
+    sr = "https://salonround.com/widget/{}/?1=eluneya&amp;language=" + LANG
+    links = [(L("Cadeaubonnen", "Gift vouchers"), sr.format("gift-cards"))]
+    if not shop_on():
+        links.append((L("Webwinkel", "Web shop"), sr.format("webstore")))
+    return links
+
+
+def ext_link(label, href, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return (f'<a{c} href="{href}" target="_blank" rel="noopener">{label}'
+            f'<span class="visually-hidden"> {L("(opent in nieuw venster)", "(opens in a new window)")}</span></a>')
+
+
+def gift_strip():
+    btns = "".join(ext_link(l, h, "btn btn-outline") for l, h in shop_links())
+    return f"""<section class="gift-strip" aria-labelledby="gift-title">
+  <div class="container">
+    <div>
+      <h2 id="gift-title">{L("Geef een moment van rust cadeau", "Give a moment of calm")}</h2>
+      <p>{L("Een cadeaubon met een bedrag naar keuze, 2 jaar geldig.", "A gift voucher for any amount, valid for 2 years.")}</p>
+    </div>
+    <div class="btn-group">{btns}</div>
+  </div>
+</section>"""
 
 
 def footer():
@@ -319,7 +410,9 @@ def footer():
     menu = "".join(f'<li><a href="{{BASE}}{h}">{l}</a></li>' for h, l in nav())
     if shop_on():
         menu += f'<li><a href="{{BASE}}shop/">Shop</a></li>'
-    return f"""<footer class="site-footer">
+    menu += "".join(f"<li>{ext_link(l, h)}</li>" for l, h in shop_links())
+    return gift_strip() + f"""
+<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
@@ -347,7 +440,7 @@ def footer():
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© <span data-year>2026</span> Eluneya · <!-- IN TE VULLEN: juridische naam -->{s['legal_name']} · {s['street']}, {s['postal']} {s['city']} · {L("Ondernemings- en btw-nummer", "Company and VAT number")} {s['vat_display']}</p>
+      <p>© <span data-year>2026</span> Eluneya · {s['legal_name']} · {s['street']}, {s['postal']} {s['city']} · {L("Ondernemings- en btw-nummer", "Company and VAT number")} {s['vat_display']}</p>
       <nav aria-label="{L("Juridisch", "Legal")}"><a href="{{BASE}}privacy.html">{L("Privacyverklaring", "Privacy policy")}</a><a href="{{BASE}}voorwaarden.html">{L("Algemene voorwaarden", "Terms and conditions")}</a></nav>
     </div>
   </div>
@@ -373,9 +466,14 @@ def cta_band(title=None, text=None, btn_href="afspraak.html", btn=None, second=T
 # ---------------------------------------------------------------------------
 # 5. Dynamische blokken voor pagina's
 # ---------------------------------------------------------------------------
+MENU_PHOTOS = {"back-reset": "massage-rug", "facials": "facial-masker"}
+
+
 def services_menu():
     out = []
     for c in CATEGORIES:
+        if not c.get("in_menu", True):
+            continue
         items = []
         for it in c["items"]:
             meta = [dur_txt(it["duration"])] if it["show_duration"] else []
@@ -385,14 +483,31 @@ def services_menu():
             if it.get("includes"):
                 inc = f'<ul class="includes" aria-label="{L("Inbegrepen", "Included")}">' + "".join(f"<li>{esc(x)}</li>" for x in tr(it, "includes")) + "</ul>"
             todo = "" if it["show_duration"] else "<!-- CONTROLEREN: duur van deze behandeling (agenda rekent nu met " + str(it["duration"]) + " min) -->"
+            if c.get("cards"):
+                pic = picture(it["photo"], "", "(min-width: 900px) 33vw, 100vw")
+                items.append(f"""<article class="ritual">
+  <div class="media">{pic}</div>
+  <p class="num">{L("Ritueel", "Ritual")} {len(items) + 1}</p>
+  <h3>{esc(tr(it, 'name'))}</h3>
+  <p class="ritual-meta"><span class="price">{price_txt(it['price'])}</span>{"".join(f"<span>{m}</span>" for m in meta)}</p>
+  {desc}{inc}
+  <a class="btn btn-outline" href="{{BASE}}afspraak.html?behandeling={it['slug']}">{L("Boek", "Book")} {esc(tr(it, 'name'))}</a>
+</article>""")
+                continue
             items.append(f"""<article class="menu-item">{todo}
   <h3>{esc(tr(it, 'name'))}</h3><p class="price">{price_txt(it['price'])}</p>
   {meta_html}{desc}{inc}
   <a class="arrow-link book" href="{{BASE}}afspraak.html?behandeling={it['slug']}">{L("Boek", "Book")} {esc(tr(it, 'name'))}{ICONS['arrow']}</a>
 </article>""")
-        out.append(f"""<section class="menu-category reveal" id="{c['id']}" aria-labelledby="h-{c['id']}">
+        photo = ""
+        if c["id"] in MENU_PHOTOS:
+            pic = picture(MENU_PHOTOS[c["id"]], "", "(min-width: 900px) 34vw, 100vw")
+            photo = f'\n  <div class="menu-photo"><div class="media">{pic}</div></div>'
+        out.append(f"""<section class="menu-category reveal{' has-photo' if photo else ' has-cards' if c.get('cards') else ''}" id="{c['id']}" aria-labelledby="h-{c['id']}">{photo}
+  <div class="menu-body">
   <div class="menu-category-head"><h2 id="h-{c['id']}">{tr(c, 'title')}</h2><p>{tr(c, 'intro')}</p></div>
-  <div class="menu-list">{''.join(items)}</div>
+  <div class="{'ritual-grid' if c.get('cards') else 'menu-list'}">{''.join(items)}</div>
+  </div>
 </section>""")
     return "\n".join(out)
 
@@ -473,6 +588,11 @@ def breadcrumb_ld(label, path):
 # ---------------------------------------------------------------------------
 # 7. <head>
 # ---------------------------------------------------------------------------
+# Donker thema (assets/css/dark.css). False = de lichte versie.
+DARK = True
+THEME_COLOR = "#14100d" if DARK else "#ffffff"
+
+
 def page_url(path, lang):
     """Absolute URL van een pagina in een taal (index.html → map)."""
     d = SITE["domain"] + ("/en" if lang == "en" else "")
@@ -493,6 +613,8 @@ def head(meta, path):
         ld += f'\n  <script type="application/ld+json">\n{block}\n  </script>'
     og_size = "" if meta.get("og_image") else '\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">'
     extra_css = "".join(f'\n  <link rel="stylesheet" href="{{BASE}}assets/css/{c}">' for c in meta.get("styles", []))
+    if DARK:
+        extra_css += '\n  <link rel="stylesheet" href="{BASE}assets/css/dark.css" media="screen">'
     cart_js = '\n  <script src="{BASE}assets/js/cart.js" defer></script>' if shop_on() else ""
     preload_img = ""
     if meta.get("preload_hero"):
@@ -507,7 +629,7 @@ def head(meta, path):
   <meta name="description" content="{esc(meta['description'])}">
   {robots}
   <link rel="canonical" href="{canonical}">{alternates}
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="{THEME_COLOR}">
 
   <meta property="og:type" content="{meta.get('og_type', 'website')}">
   <meta property="og:locale" content="{L('nl_BE', 'en_GB')}">
@@ -525,7 +647,7 @@ def head(meta, path):
   <link rel="manifest" href="{{BASE}}site.webmanifest">
 
   <link rel="preload" href="{{BASE}}assets/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{BASE}}assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{preload_img}
+  <link rel="preload" href="{{BASE}}assets/fonts/{"italiana" if DARK else "cormorant-garamond"}-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{preload_img}
   <link rel="stylesheet" href="{{BASE}}assets/css/style.css">{extra_css}
   <script>document.documentElement.classList.add('js');</script>
   <script src="{{BASE}}assets/js/main.js" defer></script>
@@ -671,7 +793,7 @@ def build_seo_files():
     manifest = {
         "name": "Eluneya", "short_name": "Eluneya", "lang": "nl-BE",
         "description": "Massages, facials en journeys in Wevelgem.",
-        "start_url": "/", "display": "browser", "background_color": "#ffffff", "theme_color": "#ffffff",
+        "start_url": "/", "display": "browser", "background_color": THEME_COLOR, "theme_color": THEME_COLOR,
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],

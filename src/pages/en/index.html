@@ -13,12 +13,16 @@
     <div class="hero-media">{{PIC hero-strand "" "100vw" eager}}</div>
     <div class="hero-watermark" aria-hidden="true">E</div>
     <div class="hero-inner">
+      <div>
       <p class="eyebrow">Massage &amp; facials · Wevelgem</p>
-      <h1 class="h-display" id="hero-title">Glow from the inside out</h1>
+      <h1 class="h-display" id="hero-title">Glow from the <em>inside out</em></h1>
+      </div>
+      <div>
       <p>It starts with how you feel about yourself. Body-focused and energetic treatments that help you settle, let go and return to yourself.</p>
       <div class="btn-group">
         <a class="btn btn-light" href="{BASE}afspraak.html">Book now</a>
         <a class="btn btn-outline-light" href="{BASE}behandelingen.html">View treatments</a>
+      </div>
       </div>
     </div>
     <span class="hero-scroll" aria-hidden="true"></span>
@@ -30,7 +34,7 @@
       <div class="media ratio-portrait reveal">{{PIC binnen-strand "A woman sits by the sea at sunset, with a round mirror beside her" "(min-width: 900px) 50vw, 100vw"}}</div>
       <div>
         <p class="eyebrow reveal">Inner work</p>
-        <h2 class="h-section reveal" id="within-title">Dare to go within</h2>
+        <h2 class="h-section reveal" id="within-title">Dare to go <em>within</em></h2>
         <div class="prose reveal d1" style="margin-top:24px">
           <p>Suppressed emotions, life challenges, trauma, burnout, long-term stress, an overstimulated mind … So many names, different causes and solutions that all lead to the same thing: inner work.</p>
           <p>Sometimes you forget yourself, give your power away or believe you are not enough. But deep inside beats a heart that knows you can handle everything you truly want.</p>
@@ -41,7 +45,8 @@
   </section>
 
   <!-- PILLARS -->
-  <section class="section bg-cream" aria-labelledby="pillars-title">
+  <section class="section pillars-photo" aria-labelledby="pillars-title">
+    <div class="pillars-bg">{{PIC massage-hoofd "" "100vw"}}</div>
     <div class="container">
       <div class="section-head center">
         <p class="eyebrow reveal">The Eluneya approach</p>
@@ -85,10 +90,10 @@
         </article>
         <article class="offer-card reveal d1">
           <div class="media ratio-tall">{{PIC massage-rug "Hands massage the shoulders of a relaxed person lying down" "(min-width: 1100px) 25vw, (min-width: 700px) 50vw, 100vw"}}</div>
-          <h3>Gentleman Reset</h3>
-          <p>Deep tissue and intuitive back and head massages to release tension.</p>
+          <h3>Massages</h3>
+          <p>From back and head to your whole body: massages to let go of tension.</p>
           <span class="from">from € 40</span>
-          <a class="arrow-link card-link" href="{BASE}behandelingen.html#gentleman-reset">Discover<span class="visually-hidden"> Gentleman Reset</span>{{ICON_ARROW}}</a>
+          <a class="arrow-link card-link" href="{BASE}behandelingen.html#back-reset">Discover<span class="visually-hidden"> the massages</span>{{ICON_ARROW}}</a>
         </article>
         <article class="offer-card reveal d2">
           <div class="media ratio-tall">{{PIC facial-masker "A face mask is applied with a brush" "(min-width: 1100px) 25vw, (min-width: 700px) 50vw, 100vw"}}</div>
@@ -134,48 +139,6 @@
           <p>My roots are in Bosnia, a place that for me stands for resilience and gentleness. I bring both into every treatment.</p>
         </div>
         <a class="arrow-link reveal d2" href="{BASE}over.html">Read my story{{ICON_ARROW}}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCENT -->
-  <section class="section bg-sand" aria-labelledby="scent-title">
-    <div class="container split">
-      <div class="media ratio-portrait reveal">{{PIC geurbeleving "A perfume bottle, a burning candle and a latte on a small white table" "(min-width: 900px) 50vw, 100vw"}}</div>
-      <div>
-        <p class="eyebrow reveal">Scent experience</p>
-        <h2 class="h-section reveal" id="scent-title">You choose a scent with your soul</h2>
-        <div class="prose reveal d1" style="margin-top:24px">
-          <p>Scent is part of Eluneya too. You don't choose a luxury perfume with your head, but by feel: which scent touches you and suits who you are today?</p>
-          <p>Curious? Ask about it during your appointment or send a message.</p>
-        </div>
-        <a class="arrow-link reveal d2" href="{{WA_LINK}}" target="_blank" rel="noopener">Send a message<span class="visually-hidden"> via WhatsApp (new window)</span>{{ICON_ARROW}}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRACTICAL -->
-  <section class="section" aria-labelledby="info-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow reveal">Practical</p>
-        <h2 class="h-section reveal" id="info-title">Welcome to Wevelgem</h2>
-      </div>
-      <div class="info-grid">
-        <div class="info-block reveal">
-          <h3>Opening hours</h3>
-          {{HOURS_LIST}}
-          <p style="margin-top:12px">By appointment only.</p>
-        </div>
-        <div class="info-block reveal d1">
-          <h3>Address</h3>
-          <address>{{STREET}}<br>{{POSTAL}} {{CITY}}</address>
-          <p style="margin-top:12px">I work by appointment. A WhatsApp message is the quickest way to reach me.</p>
-        </div>
-        <div class="info-block reveal d2">
-          <h3>Contact</h3>
-          {{CONTACT_LINES}}
-        </div>
       </div>
     </div>
   </section>

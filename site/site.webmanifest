@@ -5,8 +5,8 @@
   "description": "Massages, facials en journeys in Wevelgem.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#14100d",
+  "theme_color": "#14100d",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -1,10 +1,11 @@
 <!--meta {
   "title": "Treatments & prices — Eluneya Wevelgem",
-  "description": "Massages, facials and season specials in Wevelgem, with prices: Gentleman Reset from € 40, facials from € 75. Free intake session, also online.",
+  "description": "Massages, facials and season specials for women in Wevelgem, with prices: massages from € 40, facials from € 75. Free intake session, also online.",
   "breadcrumb": "Treatments"
 } -->
 <main id="inhoud">
-  <section class="page-hero" aria-labelledby="page-title">
+  <section class="page-hero has-photo" aria-labelledby="page-title">
+    <div class="page-hero-media">{{PIC massage-hoofd "" "(min-width: 900px) 62vw, 100vw" eager}}</div>
     <div class="container">
       <p class="eyebrow">Treatments &amp; prices</p>
       <h1 class="h-display" id="page-title">Choose the path that suits you</h1>
@@ -12,17 +13,35 @@
       <nav class="btn-group" aria-label="Jump to category" style="margin-top:36px">
         <a class="btn btn-outline" href="#intake">Intake</a>
         <a class="btn btn-outline" href="#season-specials">Season specials</a>
-        <a class="btn btn-outline" href="#gentleman-reset">Gentleman Reset</a>
+        <a class="btn btn-outline" href="#back-reset">Back Reset</a>
         <a class="btn btn-outline" href="#facials">Facials</a>
-        <a class="btn btn-outline" href="{BASE}journeys.html">Journeys</a>
+        <a class="btn btn-outline" href="#head-massage">Head massage</a>
+        <a class="btn btn-outline" href="#body-massage">Body massage</a>
+        <a class="btn btn-outline" href="#eluneya-reset">Eluneya Reset</a>
       </nav>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
+      <p class="women-note reveal">My practice is exclusively for women: all treatments, workshops and programmes are available to female clients only.</p>
       {{SERVICES_MENU}}
       <p class="menu-note">All prices include VAT. Need to reschedule or cancel? See the <a class="text-link" href="{BASE}voorwaarden.html">terms and conditions</a> or send a message in good time.</p>
+    </div>
+  </section>
+
+  <section class="section bg-sand" id="discover-your-aura" aria-labelledby="scent-title">
+    <div class="container split">
+      <div class="media ratio-portrait reveal">{{PIC geurbeleving "A perfume bottle, a burning candle and a latte on a small white table" "(min-width: 900px) 50vw, 100vw"}}</div>
+      <div>
+        <p class="eyebrow reveal">Scent experience</p>
+        <h2 class="h-section reveal" id="scent-title">You choose a scent with your soul</h2>
+        <div class="prose reveal d1" style="margin-top:24px">
+          <p>Scent is part of Eluneya too. You don't choose a luxury perfume with your head, but by feel: which scent touches you and suits who you are today?</p>
+          <p>Sometimes a perfume says more than words. Book a free scent session, <strong>My aura moment</strong> (about an hour), and discover which luxury Chogan perfumes suit you.</p>
+        </div>
+        <a class="arrow-link reveal d2" href="{BASE}afspraak.html?behandeling=my-aura-moment">Book for free<span class="visually-hidden">: My aura moment</span>{{ICON_ARROW}}</a>
+      </div>
     </div>
   </section>
 

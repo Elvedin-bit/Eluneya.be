@@ -1,10 +1,11 @@
 <!--meta {
   "title": "Behandelingen & prijzen — Eluneya Wevelgem",
-  "description": "Massages, facials en season specials in Wevelgem, met prijzen: Gentleman Reset vanaf € 40, facials vanaf € 75. Gratis intakegesprek, ook online.",
+  "description": "Massages, facials en season specials voor vrouwen in Wevelgem, met prijzen: massages vanaf € 40, facials vanaf € 75. Gratis intakegesprek, ook online.",
   "breadcrumb": "Behandelingen"
 } -->
 <main id="inhoud">
-  <section class="page-hero" aria-labelledby="page-title">
+  <section class="page-hero has-photo" aria-labelledby="page-title">
+    <div class="page-hero-media">{{PIC massage-hoofd "" "(min-width: 900px) 62vw, 100vw" eager}}</div>
     <div class="container">
       <p class="eyebrow">Behandelingen &amp; prijzen</p>
       <h1 class="h-display" id="page-title">Kies de weg die bij je past</h1>
@@ -12,18 +13,38 @@
       <nav class="btn-group" aria-label="Spring naar categorie" style="margin-top:36px">
         <a class="btn btn-outline" href="#intake">Intake</a>
         <a class="btn btn-outline" href="#season-specials">Season specials</a>
-        <a class="btn btn-outline" href="#gentleman-reset">Gentleman Reset</a>
+        <a class="btn btn-outline" href="#back-reset">Back Reset</a>
         <a class="btn btn-outline" href="#facials">Facials</a>
-        <a class="btn btn-outline" href="{BASE}journeys.html">Journeys</a>
+        <a class="btn btn-outline" href="#head-massage">Head massage</a>
+        <a class="btn btn-outline" href="#body-massage">Body massage</a>
+        <a class="btn btn-outline" href="#eluneya-reset">Eluneya Reset</a>
       </nav>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
+      <p class="women-note reveal">Mijn praktijk richt zich uitsluitend op vrouwen: alle behandelingen, workshops en trajecten zijn enkel voor vrouwelijke klanten.</p>
       {{SERVICES_MENU}}
       <!-- CONTROLEREN: zijn alle prijzen inclusief btw? (verplicht te vermelden bij prijzen voor particulieren) -->
       <p class="menu-note">Alle prijzen zijn inclusief btw. Een afspraak verplaatsen of annuleren? Bekijk de <a class="text-link" href="{BASE}voorwaarden.html">voorwaarden</a> of stuur tijdig een bericht.</p>
+    </div>
+  </section>
+
+  <!-- GEURBELEVING -->
+  <section class="section bg-sand" id="discover-your-aura" aria-labelledby="scent-title">
+    <div class="container split">
+      <div class="media ratio-portrait reveal">{{PIC geurbeleving "Parfumflesje, brandende kaars en een latte op een wit tafeltje" "(min-width: 900px) 50vw, 100vw"}}</div>
+      <div>
+        <p class="eyebrow reveal">Geurbeleving</p>
+        <h2 class="h-section reveal" id="scent-title">Een geur kies je met je ziel</h2>
+        <div class="prose reveal d1" style="margin-top:24px">
+          <!-- CONTROLEREN: tekst afgeleid van de sectie 'Geurbeleving' op de huidige site. Pas aan indien parfums apart te koop of te boeken zijn. -->
+          <p>Bij Eluneya hoort ook geur. Luxe parfums kies je niet met je verstand, maar op gevoel: welke geur raakt jou, en past bij wie je vandaag bent?</p>
+          <p>Soms zegt een parfum meer dan woorden. Boek een gratis geurmoment, <strong>My aura moment</strong> (ongeveer een uur), en ontdek welke luxe parfums van Chogan bij jou passen.</p>
+        </div>
+        <a class="arrow-link reveal d2" href="{BASE}afspraak.html?behandeling=my-aura-moment">Boek gratis<span class="visually-hidden">: My aura moment</span>{{ICON_ARROW}}</a>
+      </div>
     </div>
   </section>
 

@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="nl-BE" href="https://www.eluneya.be/afspraak.html">
   <link rel="alternate" hreflang="en" href="https://www.eluneya.be/en/afspraak.html">
   <link rel="alternate" hreflang="x-default" href="https://www.eluneya.be/afspraak.html">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#14100d">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -30,8 +30,9 @@
   <link rel="manifest" href="../site.webmanifest">
 
   <link rel="preload" href="../assets/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/italiana-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dark.css" media="screen">
   <script>document.documentElement.classList.add('js');</script>
   <script src="../assets/js/main.js" defer></script>
   <script src="../assets/js/config.js" defer></script>
@@ -70,7 +71,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile menu">
-    <a href="index.html">Home</a><a href="behandelingen.html">Treatments</a><a href="journeys.html">Journeys</a><a href="over.html">About Aida</a><a href="contact.html">Contact</a>
+    <a href="index.html">Home</a><a href="behandelingen.html">Treatments</a><a href="journeys.html">Journeys</a><a href="over.html">About Aida</a><a href="contact.html">Contact</a><a href="https://salonround.com/widget/gift-cards/?1=eluneya&amp;language=en" target="_blank" rel="noopener">Gift vouchers<span class="visually-hidden"> (opens in a new window)</span></a><a href="https://salonround.com/widget/webstore/?1=eluneya&amp;language=en" target="_blank" rel="noopener">Web shop<span class="visually-hidden"> (opens in a new window)</span></a>
     <a class="btn btn-dark" href="afspraak.html">Book now</a>
     <p class="menu-meta">Jan Breydelstraat 1, Wevelgem · by appointment</p>
   </nav>
@@ -80,7 +81,7 @@
     <div class="container">
       <p class="eyebrow">Online calendar</p>
       <h1 class="h-display" id="page-title">Book an appointment</h1>
-      <p class="lead">Choose your treatment, a day and a time. You can see straight away which times are still free.</p>
+      <p class="lead">Choose your treatment, a day and a time. You can see straight away which times are still free. All treatments are for women only.</p>
     </div>
   </section>
 
@@ -108,7 +109,7 @@
             <legend class="step-title"><span class="n">1</span> Treatment</legend>
             <div class="field">
               <label for="service">Which treatment would you like to book?</label>
-              <select class="select" id="service" name="service" required aria-describedby="service-summary"><option value="">Choose a treatment</option><optgroup label="Intake session"><option value="intakegesprek">Intake session — Free</option></optgroup><optgroup label="Season specials"><option value="melt-away">Melt Away — € 55,00</option><option value="higher-self">Higher Self — € 75,00</option><option value="go-within">Go Within — € 95,00</option></optgroup><optgroup label="Gentleman Reset"><option value="iron-back-mind-reset">Iron back &amp; mind reset — € 65,00</option><option value="back-in-control">Back in control — € 50,00</option><option value="mind-control">Mind control — € 40,00</option></optgroup><optgroup label="Facials"><option value="inner-balance-facial">Inner balance facial — € 75,00</option><option value="heart-harmony-facial">Heart harmony facial — € 85,00</option><option value="grounding-glow-facial">Grounding glow facial — € 105,00</option></optgroup></select>
+              <select class="select" id="service" name="service" required aria-describedby="service-summary"><option value="">Choose a treatment</option><optgroup label="Intake session"><option value="intakegesprek">Intake session — Free</option></optgroup><optgroup label="Season specials"><option value="melt-away">Melt Away — € 55,00</option><option value="higher-self">Higher Self — € 75,00</option><option value="go-within">Go Within — € 95,00</option></optgroup><optgroup label="Back Reset"><option value="iron-back-mind-reset">Iron back &amp; mind reset — € 65,00</option><option value="back-in-control">Back in control — € 50,00</option><option value="mind-control">Mind control — € 40,00</option></optgroup><optgroup label="Facials"><option value="inner-balance-facial">Inner balance facial — € 75,00</option><option value="heart-harmony-facial">Heart harmony facial — € 85,00</option><option value="grounding-glow-facial">Grounding glow facial — € 105,00</option></optgroup><optgroup label="Head massage"><option value="emotional-reset">Emotional reset — € 50,00</option><option value="mindful-hair-flow">Mindful hair flow — € 60,00</option><option value="nervous-system-reset">Nervous system reset — € 70,00</option></optgroup><optgroup label="Body massage"><option value="back-bliss-therapy">Back bliss therapy — € 75,00</option><option value="full-body-tapping">Full body tapping — € 85,00</option><option value="deep-tissue-twist">Deep tissue twist — € 95,00</option><option value="deep-tissue-twist-90">Deep tissue twist (90 min) — € 110,00</option><option value="energetic-reset">Energetic reset — € 111,00</option></optgroup><optgroup label="Eluneya Reset"><option value="her-inner-light">Her inner light — € 222,00</option></optgroup><optgroup label="Discover your aura"><option value="my-aura-moment">My aura moment — Free</option></optgroup></select>
               <p class="service-summary" id="service-summary" aria-live="polite"></p>
             </div>
             <button class="text-link promo-toggle" type="button" id="promo-toggle" aria-expanded="false" aria-controls="promo-field" hidden>Have a promo code?</button>
@@ -190,7 +191,7 @@
         <h2 id="side-title">Good to know</h2>
         <div class="info-block" style="margin-bottom:28px">
           <h3>Opening hours</h3>
-          <ul class="hours"><li><span>Monday</span><span>18:30 – 20:30</span></li><li class="closed"><span>Tuesday</span><span>Closed</span></li><li><span>Wednesday</span><span>13:00 – 21:00</span></li><li class="closed"><span>Thursday</span><span>Closed</span></li><li><span>Friday</span><span>18:30 – 20:30</span></li><li><span>Saturday</span><span>15:30 – 20:30</span></li><li class="closed"><span>Sunday</span><span>Closed</span></li></ul>
+          <ul class="hours"><li><span>Monday</span><span>19:00 – 21:00</span></li><li class="closed"><span>Tuesday</span><span>Closed</span></li><li><span>Wednesday</span><span>13:00 – 21:00</span></li><li class="closed"><span>Thursday</span><span>Closed</span></li><li><span>Friday</span><span>18:30 – 20:30</span></li><li><span>Saturday</span><span>15:30 – 20:30</span></li><li><span>Sunday</span><span>10:00 – 16:00</span></li></ul>
         </div>
         <p>Not sure which treatment suits you? Choose the <a class="text-link" href="?behandeling=intakegesprek">free intake session</a>; it can also be done online.</p>
         <p>Online booking is possible up to 3 hours in advance. For a last-minute appointment, it is best to send a <a class="text-link" href="https://wa.me/32483005304?text=Hi%20Aida%2C%20I%20have%20a%20question%20about%20a%20treatment." target="_blank" rel="noopener">WhatsApp message</a>.</p>
@@ -200,6 +201,15 @@
     </div>
   </section>
 </main>
+<section class="gift-strip" aria-labelledby="gift-title">
+  <div class="container">
+    <div>
+      <h2 id="gift-title">Give a moment of calm</h2>
+      <p>A gift voucher for any amount, valid for 2 years.</p>
+    </div>
+    <div class="btn-group"><a class="btn btn-outline" href="https://salonround.com/widget/gift-cards/?1=eluneya&amp;language=en" target="_blank" rel="noopener">Gift vouchers<span class="visually-hidden"> (opens in a new window)</span></a><a class="btn btn-outline" href="https://salonround.com/widget/webstore/?1=eluneya&amp;language=en" target="_blank" rel="noopener">Web shop<span class="visually-hidden"> (opens in a new window)</span></a></div>
+  </div>
+</section>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -209,11 +219,11 @@
       </div>
       <div class="footer-col">
         <h2>Menu</h2>
-        <ul><li><a href="index.html">Home</a></li><li><a href="behandelingen.html">Treatments</a></li><li><a href="journeys.html">Journeys</a></li><li><a href="over.html">About Aida</a></li><li><a href="contact.html">Contact</a></li><li><a href="afspraak.html">Book now</a></li></ul>
+        <ul><li><a href="index.html">Home</a></li><li><a href="behandelingen.html">Treatments</a></li><li><a href="journeys.html">Journeys</a></li><li><a href="over.html">About Aida</a></li><li><a href="contact.html">Contact</a></li><li><a href="https://salonround.com/widget/gift-cards/?1=eluneya&amp;language=en" target="_blank" rel="noopener">Gift vouchers<span class="visually-hidden"> (opens in a new window)</span></a></li><li><a href="https://salonround.com/widget/webstore/?1=eluneya&amp;language=en" target="_blank" rel="noopener">Web shop<span class="visually-hidden"> (opens in a new window)</span></a></li><li><a href="afspraak.html">Book now</a></li></ul>
       </div>
       <div class="footer-col">
         <h2>Opening hours</h2>
-        <ul class="hours"><li><span>Mo</span> <span>18:30 – 20:30</span></li><li><span>We</span> <span>13:00 – 21:00</span></li><li><span>Fr</span> <span>18:30 – 20:30</span></li><li><span>Sa</span> <span>15:30 – 20:30</span></li></ul>
+        <ul class="hours"><li><span>Mo</span> <span>19:00 – 21:00</span></li><li><span>We</span> <span>13:00 – 21:00</span></li><li><span>Fr</span> <span>18:30 – 20:30</span></li><li><span>Sa</span> <span>15:30 – 20:30</span></li><li><span>Su</span> <span>10:00 – 16:00</span></li></ul>
         <p style="margin-top:8px;font-size:.85rem">By appointment only.</p>
       </div>
       <div class="footer-col">
@@ -228,7 +238,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© <span data-year>2026</span> Eluneya · <!-- IN TE VULLEN: juridische naam -->[IN TE VULLEN: juridische naam, bv. voor- en achternaam bij een eenmanszaak] · Jan Breydelstraat 1, 8560 Wevelgem · Company and VAT number BE 1033.875.191</p>
+      <p>© <span data-year>2026</span> Eluneya · Aida Alagić · Jan Breydelstraat 1, 8560 Wevelgem · Company and VAT number BE 1033.875.191</p>
       <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="voorwaarden.html">Terms and conditions</a></nav>
     </div>
   </div>

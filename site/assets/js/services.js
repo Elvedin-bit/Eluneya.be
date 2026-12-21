@@ -18,9 +18,9 @@ window.ELUNEYA_DATA = {
       "nameEn": "Melt Away",
       "category": "Season specials",
       "categoryEn": "Season specials",
-      "duration": 60,
+      "duration": 45,
       "price": 55,
-      "showDuration": false
+      "showDuration": true
     },
     {
       "slug": "higher-self",
@@ -28,9 +28,9 @@ window.ELUNEYA_DATA = {
       "nameEn": "Higher Self",
       "category": "Season specials",
       "categoryEn": "Season specials",
-      "duration": 75,
+      "duration": 60,
       "price": 75,
-      "showDuration": false
+      "showDuration": true
     },
     {
       "slug": "go-within",
@@ -38,17 +38,17 @@ window.ELUNEYA_DATA = {
       "nameEn": "Go Within",
       "category": "Season specials",
       "categoryEn": "Season specials",
-      "duration": 90,
+      "duration": 75,
       "price": 95,
-      "showDuration": false
+      "showDuration": true
     },
     {
       "slug": "iron-back-mind-reset",
       "name": "Iron back & mind reset",
       "nameEn": "Iron back & mind reset",
-      "category": "Gentleman Reset",
-      "categoryEn": "Gentleman Reset",
-      "duration": 60,
+      "category": "Back Reset",
+      "categoryEn": "Back Reset",
+      "duration": 50,
       "price": 65,
       "showDuration": true
     },
@@ -56,9 +56,9 @@ window.ELUNEYA_DATA = {
       "slug": "back-in-control",
       "name": "Back in control",
       "nameEn": "Back in control",
-      "category": "Gentleman Reset",
-      "categoryEn": "Gentleman Reset",
-      "duration": 45,
+      "category": "Back Reset",
+      "categoryEn": "Back Reset",
+      "duration": 40,
       "price": 50,
       "showDuration": true
     },
@@ -66,8 +66,8 @@ window.ELUNEYA_DATA = {
       "slug": "mind-control",
       "name": "Mind control",
       "nameEn": "Mind control",
-      "category": "Gentleman Reset",
-      "categoryEn": "Gentleman Reset",
+      "category": "Back Reset",
+      "categoryEn": "Back Reset",
       "duration": 30,
       "price": 40,
       "showDuration": true
@@ -101,12 +101,116 @@ window.ELUNEYA_DATA = {
       "duration": 90,
       "price": 105,
       "showDuration": true
+    },
+    {
+      "slug": "emotional-reset",
+      "name": "Emotional reset",
+      "nameEn": "Emotional reset",
+      "category": "Head massage",
+      "categoryEn": "Head massage",
+      "duration": 45,
+      "price": 50,
+      "showDuration": true
+    },
+    {
+      "slug": "mindful-hair-flow",
+      "name": "Mindful hair flow",
+      "nameEn": "Mindful hair flow",
+      "category": "Head massage",
+      "categoryEn": "Head massage",
+      "duration": 60,
+      "price": 60,
+      "showDuration": true
+    },
+    {
+      "slug": "nervous-system-reset",
+      "name": "Nervous system reset",
+      "nameEn": "Nervous system reset",
+      "category": "Head massage",
+      "categoryEn": "Head massage",
+      "duration": 75,
+      "price": 70,
+      "showDuration": true
+    },
+    {
+      "slug": "back-bliss-therapy",
+      "name": "Back bliss therapy",
+      "nameEn": "Back bliss therapy",
+      "category": "Body massage",
+      "categoryEn": "Body massage",
+      "duration": 60,
+      "price": 75,
+      "showDuration": true
+    },
+    {
+      "slug": "full-body-tapping",
+      "name": "Full body tapping",
+      "nameEn": "Full body tapping",
+      "category": "Body massage",
+      "categoryEn": "Body massage",
+      "duration": 60,
+      "price": 85,
+      "showDuration": true
+    },
+    {
+      "slug": "deep-tissue-twist",
+      "name": "Deep tissue twist",
+      "nameEn": "Deep tissue twist",
+      "category": "Body massage",
+      "categoryEn": "Body massage",
+      "duration": 75,
+      "price": 95,
+      "showDuration": true
+    },
+    {
+      "slug": "deep-tissue-twist-90",
+      "name": "Deep tissue twist (90 min)",
+      "nameEn": "Deep tissue twist (90 min)",
+      "category": "Body massage",
+      "categoryEn": "Body massage",
+      "duration": 90,
+      "price": 110,
+      "showDuration": true
+    },
+    {
+      "slug": "energetic-reset",
+      "name": "Energetic reset",
+      "nameEn": "Energetic reset",
+      "category": "Body massage",
+      "categoryEn": "Body massage",
+      "duration": 90,
+      "price": 111,
+      "showDuration": true
+    },
+    {
+      "slug": "her-inner-light",
+      "name": "Her inner light",
+      "nameEn": "Her inner light",
+      "category": "Eluneya Reset",
+      "categoryEn": "Eluneya Reset",
+      "duration": 240,
+      "price": 222,
+      "showDuration": true
+    },
+    {
+      "slug": "my-aura-moment",
+      "name": "My aura moment",
+      "nameEn": "My aura moment",
+      "category": "Discover your aura",
+      "categoryEn": "Discover your aura",
+      "duration": 60,
+      "price": 0,
+      "showDuration": true
     }
   ],
   "openingHours": {
+    "0": [
+      "10:00",
+      "16:00"
+    ],
     "1": [
-      "18:30",
-      "20:30"
+      "19:00",
+      "21:00"
     ],
     "3": [
       "13:00",

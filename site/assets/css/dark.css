@@ -1,0 +1,261 @@
+/* ==========================================================================
+   Eluneya — donker thema (enkel de publieke pagina's; de admin blijft licht)
+   Wordt na style.css geladen en enkel op scherm (media="screen"): afdrukken blijft licht.
+   De tokens zijn omgekeerd: --white is hier de donkere ondergrond, --charcoal de lichte tekst.
+   Terug naar licht: DARK = False in src/build.py (sfeerfoto's verdwijnen dan vanzelf).
+   ========================================================================== */
+@font-face { font-family: "Italiana"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/italiana-latin-400-normal.woff2") format("woff2"); }
+:root {
+  color-scheme: dark;
+  /* Titels: Italiana (OFL), het dichtst bij Giflika. Giflika mag pas gebruikt worden met een betaalde weblicentie. */
+  --serif: "Italiana", "Cormorant Garamond", "Times New Roman", serif;
+  --serif-italic: "Cormorant Garamond", "Times New Roman", serif;
+  --white: #14100d;
+  --cream: #1a1511;
+  --sand: #211a15;
+  --charcoal: #efe5d9;
+  --text-soft: #b9ab9b;
+  --taupe-text: #bfa58b;
+  --taupe: #a68b71;
+  --taupe-dark: #d0b498;
+  --taupe-light: #6f5c4b;    /* enkel lijnen in dit thema */
+  --line: rgba(208, 180, 152, .2);
+  --error: #e59a88;
+  --success: #a5c2a6;
+
+  --ink: #14100d;
+  --ivory: #f5ede3;
+  --clay: #c9ae93;
+  --radius: 20px;
+  --radius-lg: 28px;
+  --glass: linear-gradient(145deg, rgba(245, 225, 200, .13) 0%, rgba(245, 225, 200, .045) 45%, rgba(245, 225, 200, .075) 100%);
+  --glass-line: rgba(235, 212, 186, .2);
+  --glass-shadow: inset 0 1px 0 rgba(255, 244, 230, .16), 0 24px 60px -28px rgba(0, 0, 0, .7);
+}
+
+/* Titels: ruimer, met een cursief accent in zandkleur */
+h1 em, h2 em { font-style: italic; color: var(--clay); }
+.h-display { letter-spacing: .015em; }
+.eyebrow { letter-spacing: .28em; }
+
+/* Knoppen: rond en fijn omlijnd */
+.btn { font-weight: 400; letter-spacing: .2em; font-size: 11px; }
+.btn-dark, .btn-light { background: var(--clay); color: var(--ink); font-weight: 500; }
+.btn-dark:hover, .btn-light:hover { background: var(--ivory); }
+.btn-outline { border-color: var(--taupe); }
+.btn-outline:hover { background: var(--charcoal); color: var(--ink); }
+.btn-outline-light { border-color: rgba(245, 237, 227, .5); color: var(--ivory); }
+.arrow-link { border-bottom-color: var(--taupe); font-weight: 400; letter-spacing: .2em; font-size: 11px; }
+
+/* Header */
+.site-header { background: rgba(20, 16, 13, .95); }
+@supports (backdrop-filter: blur(1px)) { .site-header { background: rgba(20, 16, 13, .6); backdrop-filter: saturate(1.5) blur(22px); -webkit-backdrop-filter: saturate(1.5) blur(22px); } }
+.has-hero .site-header:not(.is-scrolled):not(.menu-open) { color: var(--ivory); }
+.site-header .nav-cta, .has-hero .site-header:not(.is-scrolled) .nav-cta { background: transparent; border-color: rgba(245, 237, 227, .45); color: var(--ivory); font-weight: 400; }
+.site-header .nav-cta:hover, .has-hero .site-header:not(.is-scrolled) .nav-cta:hover { background: var(--clay); border-color: var(--clay); color: var(--ink); }
+.has-hero .site-header:not(.is-scrolled):not(.menu-open) .cart-count { background: var(--clay); color: var(--ink); }
+.on-dark :focus-visible, .hero :focus-visible, .has-hero .site-header:not(.is-scrolled) :focus-visible { outline-color: var(--ivory); }
+
+/* Hero: tekst onderaan, foto krijgt de ruimte */
+.hero { place-items: end stretch; text-align: left; color: var(--ivory); }
+.hero-media img { object-position: 50% 40%; }
+.hero::before { background:
+  linear-gradient(180deg, rgba(20, 16, 13, .55) 0%, rgba(20, 16, 13, .05) 28%, rgba(20, 16, 13, .3) 52%, rgba(20, 16, 13, .9) 88%, #14100d 100%); }
+.hero-watermark { display: none; }
+.hero-inner { width: 100%; max-width: var(--max); margin-inline: auto; padding-bottom: 88px; display: grid; gap: 28px; }
+.hero .eyebrow { margin: 0 0 18px; font-size: 11px; color: var(--clay); letter-spacing: .28em; }
+.hero h1 { margin-bottom: 0; font-size: clamp(2.9rem, 7.4vw, 6rem); line-height: 1; }
+.hero p:not(.eyebrow) { margin: 0 0 28px; color: rgba(245, 237, 227, .86); }
+.hero .btn-group { justify-content: flex-start; }
+@media (min-width: 900px) { .hero-inner { grid-template-columns: 1.35fr 1fr; align-items: end; gap: 72px; } .hero p:not(.eyebrow) { margin-bottom: 32px; } }
+.hero-scroll { bottom: 0; }
+
+/* De maan: fijne cirkelbogen als terugkerend motief */
+.page-hero { position: relative; overflow: hidden; isolation: isolate; background: radial-gradient(90% 120% at 85% 0%, #2b2119 0%, var(--cream) 48%, var(--white) 100%); }
+.page-hero::after { content: ""; position: absolute; z-index: -1; right: clamp(-120px, -4vw, -40px); bottom: 24px; height: min(76%, 440px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--clay);
+  mask-image: linear-gradient(215deg, transparent 25%, #000 90%); -webkit-mask-image: linear-gradient(215deg, transparent 25%, #000 90%); opacity: .6; }
+.page-hero.has-photo::after { display: none; }
+
+/* Foto's één toon warmer en donkerder */
+.media { background: var(--sand); }
+.media img { filter: brightness(.92) saturate(.92); }
+.media img[src*="geurbeleving"] { filter: brightness(.46) sepia(.4) contrast(1.12); }
+
+/* Pijlers op een foto, gescheiden door fijne lijnen */
+.pillars-photo { position: relative; isolation: isolate; overflow: hidden; }
+.pillars-bg { display: block; position: absolute; inset: 0; z-index: -1; }
+.pillars-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; opacity: .75; }
+.pillars-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--white) 0%, rgba(20, 16, 13, .62) 30%, rgba(20, 16, 13, .72) 70%, var(--white) 100%); }
+.pillars-photo .pillar p { color: #d6cabc; }
+@media (min-width: 800px) {
+  .pillars-photo .pillars { gap: 0; border-block: 1px solid rgba(208, 180, 152, .35); }
+  .pillars-photo .pillar { border-top: 0; padding: 44px clamp(24px, 3vw, 44px) 52px; }
+  .pillars-photo .pillar + .pillar { border-left: 1px solid rgba(208, 180, 152, .35); }
+}
+
+/* Aanbod: ronde foto's */
+.offer-card { text-align: center; }
+.offer-card .media { aspect-ratio: 1; width: min(100%, 300px); margin: 0 auto 30px; border-radius: 50%; }
+.offer-card .media img { border-radius: 50%; }
+.offer-card .arrow-link { align-self: center; }
+@media (min-width: 1100px) { .offer-card:nth-child(even) { translate: 0 44px; } .offer-grid { padding-bottom: 44px; } .js .offer-card.reveal:nth-child(even):not(.is-visible) { translate: 0 66px; } .js .offer-card.reveal.is-visible:nth-child(even) { translate: 0 44px; } }
+
+/* Vlakken */
+.intake-band, .journey { background: transparent; border-color: rgba(208, 180, 152, .32); }
+.menu-list { border-top-color: var(--taupe); }
+.cta-band { background: #b8a18b; color: var(--ink); }
+.cta-band p { color: rgba(20, 16, 13, .82); }
+.cta-band .eyebrow { color: #3a2c20; }
+.cta-band .btn-light, .cta-band .btn-dark { background: var(--ink); color: var(--ivory); }
+.cta-band .btn-light:hover, .cta-band .btn-dark:hover { background: #33281f; }
+.cta-band .btn-outline-light, .cta-band .btn-outline { border-color: rgba(20, 16, 13, .6); color: var(--ink); }
+.cta-band .btn-outline-light:hover, .cta-band .btn-outline:hover { background: rgba(20, 16, 13, .1); color: var(--ink); }
+.cta-band :focus-visible { outline-color: var(--ink); }
+.site-footer { background: #0f0c0a; }
+
+/* Boeking */
+.booking-card { background: var(--cream); }
+.input, .select, .textarea { background-color: var(--white); border-color: rgba(208, 180, 152, .5); border-radius: 14px; }
+.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9AE93' stroke-width='1.4'/%3E%3C/svg%3E"); }
+.select option, .select optgroup { background: var(--cream); color: var(--charcoal); }
+.input:focus, .select:focus, .textarea:focus { box-shadow: 0 0 0 3px rgba(208, 180, 152, .25); }
+.check input { accent-color: var(--clay); }
+.day-btn, .slot-btn, .booking-summary, .form-message { border-radius: 14px; }
+.day-btn[aria-pressed="true"], .slot-btn[aria-pressed="true"] { background: var(--clay); border-color: var(--clay); color: var(--ink); }
+.day-btn[aria-pressed="true"] .dname { color: rgba(20, 16, 13, .8); }
+.booking-summary { background: var(--sand); }
+.form-message.is-error { background: rgba(229, 154, 136, .1); }
+
+/* Promoties */
+.promo-banner { background: #2a2019; color: var(--ivory); }
+.promo-banner-btn { background: var(--clay); color: var(--ink); }
+.promo-banner-btn:hover { background: var(--ivory); }
+.promo-banner-close { color: var(--ivory); }
+.promo-popup::backdrop { background: rgba(8, 6, 5, .75); }
+.promo-popup-card { background: var(--cream); border: 1px solid var(--line); }
+.promo-popup-badge { background: transparent; border: 1px solid var(--taupe); }
+.promo-popup-close { background: rgba(20, 16, 13, .85); }
+
+/* Shop */
+.variant-opt:has(input:checked) .v-price { color: rgba(20, 16, 13, .8); }
+.qty { border-color: rgba(208, 180, 152, .5); }
+
+/* Mobiel: foto bovenaan met het gezicht in beeld, tekst eronder */
+@media (max-width: 899px) {
+  .hero-media { bottom: 34%; }
+  .hero-media img { object-position: 27% 50%; }
+  .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, #14100d 100%); }
+  .hero::before { background: linear-gradient(180deg, rgba(20, 16, 13, .55) 0%, transparent 25%); }
+  .hero { background: #14100d; }
+  .hero-inner { padding-bottom: 64px; gap: 20px; }
+  .page-hero::after { height: 190px; right: -95px; bottom: auto; top: calc(var(--header-h) + 20px); opacity: .45; }
+}
+
+/* Paginakop met foto: rechts in beeld en naar links toe vervagend; op mobiel bovenaan */
+.page-hero-media { display: block; position: absolute; inset: 0 0 auto; height: 400px; z-index: -1; }
+.page-hero-media img { width: 100%; height: calc(100% - 4px); object-fit: cover; object-position: 50% 45%; }
+.page-hero-media::after { content: ""; position: absolute; inset: -2px; background: linear-gradient(180deg, rgba(20, 16, 13, .45) 0%, rgba(20, 16, 13, .1) 35%, #14100d 100%); }
+.page-hero.has-photo { background: var(--white); padding-top: 300px; }
+@media (min-width: 900px) {
+  .page-hero.has-photo { min-height: min(78svh, 700px); padding-top: calc(var(--header-h) + 64px); display: grid; align-items: center; }
+  .page-hero-media { inset: 0 0 0 auto; width: 64%; height: auto; }
+  .page-hero-media::after { background: linear-gradient(90deg, #14100d 0%, rgba(20, 16, 13, .55) 38%, rgba(20, 16, 13, .1) 75%), linear-gradient(180deg, transparent 60%, #14100d 97%); }
+  .page-hero.has-photo .h-display { max-width: 13em; }
+}
+
+/* Prijslijst: foto blijft naast de behandelingen staan */
+.menu-photo { display: block; margin-bottom: 28px; }
+.menu-photo .media { aspect-ratio: 4 / 3; }
+@media (min-width: 900px) {
+  .menu-category.has-photo { display: grid; grid-template-columns: 1fr 1.7fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
+  .menu-category.has-photo .menu-category-head { grid-template-columns: 1fr; gap: 12px; }
+  .menu-photo { position: sticky; top: calc(var(--header-h) + 28px); margin-bottom: 0; }
+  .menu-photo .media { aspect-ratio: 4 / 5; }
+}
+
+/* Foto begint onder de menubalk; bij de strandfoto's blijven de hoofden in beeld */
+.page-hero-media { top: var(--header-h); }
+.page-hero-media img:is([src*="journeys-strand"], [src*="binnen-strand"]) { object-position: 50% 0; }
+
+/* Season specials als drie rituelen */
+.women-note { max-width: 46rem; margin-bottom: clamp(48px, 7vw, 80px); padding-left: 24px; border-left: 1px solid var(--clay); font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; color: var(--charcoal); }
+.has-cards .menu-category-head { margin-bottom: 40px; }
+.ritual-grid { display: grid; gap: 28px; }
+@media (min-width: 900px) { .ritual-grid { grid-template-columns: repeat(3, 1fr); } }
+.ritual { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 18px 30px; border: 1px solid rgba(208, 180, 152, .32); background: var(--cream); }
+.ritual .media { width: 100%; aspect-ratio: 4 / 5; margin-bottom: 26px; }
+.ritual .media img[src*="massage-hoofd"] { object-position: 50% 100%; }
+.ritual .num { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--taupe-text); }
+.ritual h3 { font-size: 2rem; margin: 4px 0 8px; }
+.ritual-meta { display: flex; justify-content: center; align-items: baseline; gap: 16px; margin-bottom: 16px; color: var(--taupe-text); font-size: 13px; }
+.ritual-meta .price { font-family: var(--serif); font-size: 1.5rem; color: var(--clay); }
+.ritual .desc { flex-grow: 1; font-size: .92rem; color: var(--text-soft); margin-bottom: 20px; }
+.ritual .includes { width: 100%; margin-bottom: 26px; border-top: 1px solid var(--line); }
+.ritual .includes li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--charcoal); }
+.ritual .btn { width: 100%; }
+
+/* Categorieën zonder foto: titel links, lijst rechts */
+@media (min-width: 900px) {
+  .menu-category:not(.has-photo, .has-cards) .menu-body { display: grid; grid-template-columns: 1fr 1.7fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
+  .menu-category:not(.has-photo, .has-cards) .menu-category-head { grid-template-columns: 1fr; gap: 14px; position: sticky; top: calc(var(--header-h) + 28px); }
+  .page-hero.has-photo .btn-group { max-width: 640px; }
+}
+
+/* --------------------------------------------------------------------------
+   Glas: doorschijnende kaarten met ronde hoeken en een zachte gloed erachter
+   -------------------------------------------------------------------------- */
+.ritual, .booking-card, .intake-band, .journey, .women-note, .gift-strip .container {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-lg); box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+.ritual { transition: border-color .4s ease, translate .5s var(--ease); }
+.ritual:hover { border-color: rgba(235, 212, 186, .42); translate: 0 -4px; }
+.ritual .media { border-radius: var(--radius); }
+.women-note { padding: 24px 30px; }
+
+/* De gloed: geeft het glas iets om door te laten schijnen */
+.ritual-grid, .booking-layout { position: relative; isolation: isolate; }
+.ritual-grid::before, .booking-layout::before { content: ""; position: absolute; z-index: -1; inset: 4% -6%; pointer-events: none;
+  background: radial-gradient(42% 38% at 18% 24%, rgba(201, 150, 100, .34), transparent 70%), radial-gradient(40% 42% at 84% 72%, rgba(168, 112, 78, .32), transparent 70%); }
+@media (max-width: 899px) { .ritual-grid::before, .booking-layout::before { inset: 0; } }
+
+/* Pijlers: drie glazen kaarten op de foto */
+.pillars-photo .pillar { padding: 32px 30px 36px; background: linear-gradient(150deg, rgba(60, 44, 32, .5), rgba(24, 18, 14, .46)); border: 1px solid var(--glass-line); border-radius: var(--radius-lg); box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); }
+@media (min-width: 800px) {
+  .pillars-photo .pillars { gap: 24px; border-block: 0; }
+  .pillars-photo .pillar, .pillars-photo .pillar + .pillar { border: 1px solid var(--glass-line); padding: 40px 34px 44px; }
+}
+
+/* Knoppen met een lijn: matglas */
+.btn-outline, .btn-outline-light, .site-header .nav-cta, .has-hero .site-header:not(.is-scrolled) .nav-cta { background: rgba(245, 225, 200, .07); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.cta-band .btn-outline-light, .cta-band .btn-outline { background: rgba(255, 246, 235, .2); }
+
+/* Vloeiende overgangen tussen de secties */
+.bg-sand, .bg-cream { background: linear-gradient(180deg, var(--white) 0%, var(--sand) 22%, var(--sand) 78%, var(--white) 100%); }
+.cta-band { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; border-radius: 36px; background: linear-gradient(140deg, #cdb8a2 0%, #b8a18b 55%, #a98f77 100%); }
+.gift-strip { border-top: 0; padding: 28px var(--gutter) clamp(48px, 7vw, 80px); }
+.gift-strip .container { width: 100%; max-width: var(--max); padding: 28px clamp(24px, 4vw, 44px); }
+.site-footer { border-top: 1px solid var(--glass-line); border-radius: 36px 36px 0 0; }
+
+/* Vensters en submenu */
+.promo-popup::backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.subnav { background: rgba(30, 23, 18, .94); border-color: var(--glass-line); overflow: hidden; }
+
+/* Zacht overvloeien bij het wisselen van pagina (browsers die het niet kennen, slaan dit over) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
+}
+
+/* De gloed mag buiten het raster vallen, maar geen horizontale scrollbalk geven (clip breekt position: sticky niet) */
+main { overflow-x: clip; }
+.booking-layout::before { background: radial-gradient(60% 46% at 20% 20%, rgba(201, 150, 100, .17), transparent 72%), radial-gradient(60% 50% at 70% 85%, rgba(168, 112, 78, .15), transparent 72%); }
+
+/* Italiana heeft één gewicht en geen cursief: nooit laten namaken, kleine cursieve accenten blijven Cormorant */
+h1, h2, h3, h4, .logo, .price, .promo-popup h2, .menu-item h3 { font-weight: 400; font-synthesis: none; }
+.logo { font-size: 24px; letter-spacing: .26em; }
+h1 em, h2 em, .mobile-menu a[aria-current="page"] { font-style: normal; }
+.pillar .num, .journey .num, .ritual .num, .journey .tagline, .step-title .n, .price-tag, .quote { font-family: var(--serif-italic); }
+.menu-item h3 { font-size: 1.6rem; }
+.menu-item .price { font-size: 1.45rem; }

@@ -539,3 +539,13 @@ p { text-wrap: pretty; }
   .site-header:has(.cart-link) .logo { letter-spacing: .24em; font-size: 20px; }
   .site-header:has(.cart-link) .nav-cta { padding: 12px 18px; letter-spacing: .1em; }
 }
+
+/* Sfeerfoto's die enkel in het donkere thema (dark.css) getoond worden */
+.pillars-bg, .page-hero-media, .menu-photo { display: none; }
+
+/* Cadeaubonnen en webwinkel, boven de footer */
+.gift-strip { padding: clamp(36px, 5vw, 56px) 0; border-top: 1px solid var(--line); }
+.gift-strip .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; }
+.gift-strip h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 6px; }
+.gift-strip p { margin: 0; }
+.gift-strip .btn-group { margin: 0; }

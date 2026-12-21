@@ -13,12 +13,16 @@
     <div class="hero-media">{{PIC hero-strand "" "100vw" eager}}</div>
     <div class="hero-watermark" aria-hidden="true">E</div>
     <div class="hero-inner">
+      <div>
       <p class="eyebrow">Massage &amp; facials · Wevelgem</p>
-      <h1 class="h-display" id="hero-title">Glow from the inside out</h1>
+      <h1 class="h-display" id="hero-title">Glow from the <em>inside out</em></h1>
+      </div>
+      <div>
       <p>It starts with how you feel about yourself. Lichaamsgerichte en energetische behandelingen die je helpen zakken, loslaten en terugkeren naar jezelf.</p>
       <div class="btn-group">
         <a class="btn btn-light" href="{BASE}afspraak.html">Maak afspraak</a>
         <a class="btn btn-outline-light" href="{BASE}behandelingen.html">Bekijk behandelingen</a>
+      </div>
       </div>
     </div>
     <span class="hero-scroll" aria-hidden="true"></span>
@@ -30,7 +34,7 @@
       <div class="media ratio-portrait reveal">{{PIC binnen-strand "Vrouw zit bij zonsondergang aan zee, met een ronde spiegel naast zich" "(min-width: 900px) 50vw, 100vw"}}</div>
       <div>
         <p class="eyebrow reveal">Innerlijk werk</p>
-        <h2 class="h-section reveal" id="within-title">Dare to go within</h2>
+        <h2 class="h-section reveal" id="within-title">Dare to go <em>within</em></h2>
         <div class="prose reveal d1" style="margin-top:24px">
           <p>Onderdrukte emoties, levensuitdagingen, trauma's, burn-out, langdurige stress, een overprikkeld brein … Zoveel benamingen, diverse oorzaken en oplossingen die allemaal leiden tot hetzelfde: innerlijk werk.</p>
           <p>Soms ben je jezelf vergeten, heb je je kracht uit handen gegeven of dacht je dat je niet genoeg was. Maar diep vanbinnen klopt een hart dat weet dat jij alles aankan wat je werkelijk wilt.</p>
@@ -41,7 +45,8 @@
   </section>
 
   <!-- PIJLERS -->
-  <section class="section bg-cream" aria-labelledby="pillars-title">
+  <section class="section pillars-photo" aria-labelledby="pillars-title">
+    <div class="pillars-bg">{{PIC massage-hoofd "" "100vw"}}</div>
     <div class="container">
       <div class="section-head center">
         <p class="eyebrow reveal">De Eluneya-aanpak</p>
@@ -85,10 +90,10 @@
         </article>
         <article class="offer-card reveal d1">
           <div class="media ratio-tall">{{PIC massage-rug "Handen masseren de schouders van een ontspannen liggende persoon" "(min-width: 1100px) 25vw, (min-width: 700px) 50vw, 100vw"}}</div>
-          <h3>Gentleman Reset</h3>
-          <p>Deeptissue en intuïtieve rug- en hoofdmassages om spanning los te laten.</p>
+          <h3>Massages</h3>
+          <p>Van rug en hoofd tot je hele lichaam: massages om spanning los te laten.</p>
           <span class="from">vanaf € 40</span>
-          <a class="arrow-link card-link" href="{BASE}behandelingen.html#gentleman-reset">Ontdek<span class="visually-hidden"> Gentleman Reset</span>{{ICON_ARROW}}</a>
+          <a class="arrow-link card-link" href="{BASE}behandelingen.html#back-reset">Ontdek<span class="visually-hidden"> de massages</span>{{ICON_ARROW}}</a>
         </article>
         <article class="offer-card reveal d2">
           <div class="media ratio-tall">{{PIC facial-masker "Een gezichtsmasker wordt met een penseel aangebracht" "(min-width: 1100px) 25vw, (min-width: 700px) 50vw, 100vw"}}</div>
@@ -135,49 +140,6 @@
           <p>Mijn wortels liggen in Bosnië, een plek die voor mij staat voor veerkracht en zachtheid. Die twee breng ik mee in elke behandeling.</p>
         </div>
         <a class="arrow-link reveal d2" href="{BASE}over.html">Lees mijn verhaal{{ICON_ARROW}}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- GEURBELEVING -->
-  <section class="section bg-sand" aria-labelledby="scent-title">
-    <div class="container split">
-      <div class="media ratio-portrait reveal">{{PIC geurbeleving "Parfumflesje, brandende kaars en een latte op een wit tafeltje" "(min-width: 900px) 50vw, 100vw"}}</div>
-      <div>
-        <p class="eyebrow reveal">Geurbeleving</p>
-        <h2 class="h-section reveal" id="scent-title">Een geur kies je met je ziel</h2>
-        <div class="prose reveal d1" style="margin-top:24px">
-          <!-- CONTROLEREN: tekst afgeleid van de sectie 'Geurbeleving' op de huidige site. Pas aan indien parfums apart te koop of te boeken zijn. -->
-          <p>Bij Eluneya hoort ook geur. Luxe parfums kies je niet met je verstand, maar op gevoel: welke geur raakt jou, en past bij wie je vandaag bent?</p>
-          <p>Benieuwd? Vraag ernaar tijdens je afspraak of stuur een bericht.</p>
-        </div>
-        <a class="arrow-link reveal d2" href="{{WA_LINK}}" target="_blank" rel="noopener">Stuur een bericht<span class="visually-hidden"> via WhatsApp (nieuw venster)</span>{{ICON_ARROW}}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRAKTISCH -->
-  <section class="section" aria-labelledby="info-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow reveal">Praktisch</p>
-        <h2 class="h-section reveal" id="info-title">Welkom in Wevelgem</h2>
-      </div>
-      <div class="info-grid">
-        <div class="info-block reveal">
-          <h3>Openingsuren</h3>
-          {{HOURS_LIST}}
-          <p style="margin-top:12px">Enkel op afspraak.</p>
-        </div>
-        <div class="info-block reveal d1">
-          <h3>Adres</h3>
-          <address>{{STREET}}<br>{{POSTAL}} {{CITY}}</address>
-          <p style="margin-top:12px">Ik werk op afspraak. Een berichtje via WhatsApp is de snelste manier om me te bereiken.</p>
-        </div>
-        <div class="info-block reveal d2">
-          <h3>Contact</h3>
-          {{CONTACT_LINES}}
-        </div>
       </div>
     </div>
   </section>
