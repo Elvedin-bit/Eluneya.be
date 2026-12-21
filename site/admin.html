@@ -73,6 +73,24 @@
     .photo-pick img { width: 100%; height: 100%; object-fit: cover; }
     .photo-pick[aria-pressed="true"] { border-color: var(--taupe-dark); box-shadow: 0 0 0 2px var(--taupe-dark); }
     #sp-dialog summary { cursor: pointer; }
+    .ks-line { display: grid; grid-template-columns: 1fr auto 92px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .ks-line .icon-btn { width: 40px; height: 40px; }
+    .ks-sign { color: var(--text-soft); white-space: nowrap; }
+    .ks-total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; margin: 4px 0 12px; border-block: 1px solid var(--line); }
+    .ks-total strong { font-size: 1.7rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .ks-sum { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 20px; }
+    .ks-tile { display: grid; gap: 2px; align-content: start; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-lg); font-size: 14px; }
+    .ks-tile strong { font-size: 1.8rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .ks-day { display: flex; justify-content: space-between; gap: 12px; font-family: var(--sans); font-size: 14px; font-weight: 500; margin-top: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .tk-paper { background: #fff; color: #222; border-radius: 10px; padding: 20px; margin-bottom: 18px; font-size: 14px; }
+    .tk-paper p { margin: 0; text-align: center; color: #222; }
+    .tk-paper p:first-child { font-size: 1.2rem; letter-spacing: .2em; text-transform: uppercase; }
+    .tk-paper table { width: 100%; margin: 12px 0; border-collapse: collapse; }
+    .tk-paper td { padding: 3px 0; overflow-wrap: anywhere; }
+    .tk-paper td + td { text-align: right; white-space: nowrap; padding-left: 12px; }
+    .tk-paper .sum td { border-top: 1px solid #222; font-weight: 600; padding-top: 6px; }
+    .prow h4 { font-family: var(--sans); font-size: 1.05rem; font-weight: 500; margin: 0; }
+    .ks-void h4, .ks-void .meta { opacity: .55; text-decoration: line-through; }
     .img-preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: var(--sand); }
     .btn-danger { background: var(--error); color: var(--white); }
     .btn-danger:hover { background: #7d3326; }
@@ -150,8 +168,11 @@
     <div id="app-view" hidden>
       <div class="tabs view-tabs" role="group" aria-label="Onderdeel">
         <button class="tab" type="button" data-view="agenda" aria-pressed="true">Agenda</button>
+        <button class="tab" type="button" data-view="kassa" aria-pressed="false">Kassa</button>
+        <button class="tab" type="button" data-view="klanten" aria-pressed="false">Klanten</button>
         <button class="tab" type="button" data-view="specials" aria-pressed="false">Season specials</button>
         <button class="tab" type="button" data-view="promos" aria-pressed="false">Promoties</button>
+        <button class="tab" type="button" data-view="mail" aria-pressed="false">Mailinglijst</button>
         <button class="tab" type="button" data-view="shop" aria-pressed="false">Shop</button>
       </div>
 
@@ -195,6 +216,20 @@
       </section>
       </div>
 
+      <!-- Klanten (assets/js/admin-klanten.js) -->
+      <div id="view-klanten" hidden>
+        <section class="panel" aria-labelledby="kl-title">
+          <div class="panel-head"><h2 id="kl-title">Klanten</h2></div>
+          <p class="lead" style="margin-bottom:16px">In je privacytekst staat dat je klantgegevens wist 3 jaar na de laatste afspraak, of vroeger als de klant dat vraagt. Kijk dus af en toe bij “Langer dan 3 jaar geleden”.</p>
+          <div class="tabs" role="group" aria-label="Filter" style="margin-bottom:16px">
+            <button class="tab" type="button" id="kl-all" aria-pressed="true">Alle klanten</button>
+            <button class="tab" type="button" id="kl-old" aria-pressed="false">Langer dan 3 jaar geleden</button>
+          </div>
+          <div class="field"><label for="kl-search">Zoeken op naam, e-mail of telefoon</label><input class="input" id="kl-search" type="search" autocomplete="off"></div>
+          <div class="list" id="kl-list" aria-live="polite"></div>
+        </section>
+      </div>
+
       <!-- Season specials (assets/js/admin-specials.js) -->
       <div id="view-specials" hidden>
         <section class="panel" aria-labelledby="sp-head">
@@ -221,6 +256,36 @@
         </section>
       </div>
 
+      <!-- Kassa (assets/js/admin-kassa.js) -->
+      <div id="view-kassa" hidden>
+        <section class="panel" aria-labelledby="ks-month">
+          <div class="panel-head">
+            <h2 id="ks-month">Kassa</h2>
+            <div class="tabs">
+              <button class="icon-btn" type="button" id="ks-prev" aria-label="Vorige maand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button class="icon-btn" type="button" id="ks-next" aria-label="Volgende maand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="btn btn-outline btn-sm" type="button" id="ks-csv" disabled>Download voor boekhouder</button>
+              <button class="btn btn-dark btn-sm" type="button" id="ks-new">+ Losse verkoop</button>
+            </div>
+          </div>
+          <p class="lead" style="margin-bottom:16px">Een afspraak afrekenen doe je in de agenda: open de afspraak en klik op “Afrekenen”.</p>
+          <div class="ks-sum" id="ks-sum"></div>
+          <p class="form-message is-error" id="ks-list-msg" role="alert" hidden></p>
+          <div id="ks-list" aria-live="polite"></div>
+          <p class="hint" style="margin-top:20px">Dit is een overzicht van wat je ontving. Het is geen officiële kassa en maakt geen facturen.</p>
+        </section>
+      </div>
+
+      <!-- Mailinglijst (assets/js/admin-mail.js) -->
+      <div id="view-mail" hidden>
+        <section class="panel" aria-labelledby="mail-title">
+          <div class="panel-head"><h2 id="mail-title">Mailinglijst</h2><span class="badge plain" id="mail-count"></span></div>
+          <p class="lead" style="margin-bottom:16px">Deze klanten vinkten bij het boeken aan dat ze reclame per mail willen. Stuur enkel reclame naar wie “Ingeschreven” is. Vraagt iemand om te stoppen, klik dan op “Uitschrijven”.</p>
+          <p class="form-message is-error" id="mail-msg" role="alert" hidden></p>
+          <div class="list" id="mail-list" aria-live="polite"></div>
+        </section>
+      </div>
+
       <!-- Shop: producten, categorieën, voorraad, bestellingen (assets/js/admin-shop.js) -->
       <div id="view-shop" hidden></div>
     </div>
@@ -236,7 +301,56 @@
         <a class="btn btn-outline btn-sm" id="d-wa" target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn btn-outline btn-sm" id="d-mail">E-mail</a>
         <button class="btn btn-danger btn-sm" type="button" id="d-cancel">Annuleren</button>
+        <button class="btn btn-dark btn-sm" type="button" id="d-pay">Afrekenen</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Afrekenen / losse verkoop -->
+  <dialog id="ks-dialog" aria-labelledby="ks-title">
+    <form id="ks-form" novalidate>
+      <div class="dlg-head"><h2 id="ks-title">Afrekenen</h2><button class="icon-btn" type="button" data-close aria-label="Sluiten">✕</button></div>
+      <div class="dlg-body">
+        <p id="ks-who" style="margin-bottom:14px"></p>
+        <div id="ks-lines"></div>
+        <div class="field"><label class="visually-hidden" for="ks-add">Iets toevoegen</label><select class="select" id="ks-add"></select></div>
+        <div class="grid-2">
+          <div class="field"><label for="ks-voucher">Met cadeaubon <span class="hint">(€)</span></label><input class="input" id="ks-voucher" inputmode="decimal" placeholder="0,00"></div>
+          <div class="field"><label for="ks-date">Datum</label><input class="input" id="ks-date" type="date" required></div>
+        </div>
+        <div class="ks-total"><span>Te betalen<br><span class="hint" id="ks-round"></span></span><strong id="ks-due"></strong></div>
+        <div class="tabs" id="ks-methods" role="group" aria-label="Hoe betaalt de klant?">
+          <button class="tab" type="button" data-method="cash">Cash</button>
+          <button class="tab" type="button" data-method="overschrijving">Overschrijving</button>
+          <button class="tab" type="button" data-method="app">Betaalapp</button>
+        </div>
+        <p class="form-message is-error" id="ks-msg" role="alert" style="margin-top:14px" hidden></p>
+        <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button" data-close>Sluiten</button><button class="btn btn-dark btn-sm" type="submit" id="ks-save">Betaling ontvangen</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ticket: afdrukken of mailen -->
+  <dialog id="tk-dialog" aria-labelledby="tk-title">
+    <div class="dlg-head"><h2 id="tk-title">Ticket</h2><button class="icon-btn" type="button" data-close aria-label="Sluiten">✕</button></div>
+    <div class="dlg-body">
+      <div class="tk-paper" id="tk-paper"></div>
+      <div class="field"><label for="tk-email">E-mail klant <span class="hint">(om te mailen)</span></label><input class="input" id="tk-email" type="email" maxlength="200"></div>
+      <p class="hint">“Mailen” opent je eigen mailprogramma met het ticket al ingevuld. Je klikt daar zelf op verzenden.</p>
+      <p class="form-message is-error" id="tk-msg" role="alert" style="margin-top:14px" hidden></p>
+      <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button" data-close>Geen ticket</button><button class="btn btn-outline btn-sm" type="button" id="tk-mail">Mailen</button><button class="btn btn-dark btn-sm" type="button" id="tk-print">Afdrukken</button></div>
+    </div>
+  </dialog>
+
+  <!-- Klantgegevens wissen -->
+  <dialog id="kl-dialog" aria-labelledby="kl-dlg-title">
+    <div class="dlg-head"><h2 id="kl-dlg-title">Gegevens wissen?</h2><button class="icon-btn" type="button" data-close aria-label="Sluiten">✕</button></div>
+    <div class="dlg-body">
+      <p style="margin-bottom:12px"><strong id="kl-dlg-who"></strong></p>
+      <p style="margin-bottom:12px">Naam, e-mail, telefoon en opmerkingen verdwijnen uit alle afspraken van deze klant, en ook uit de mailinglijst. De afspraken zelf blijven zonder naam staan. Dit kan niet ongedaan gemaakt worden.</p>
+      <p class="hint" style="margin-bottom:16px">Facturen en eigen notities buiten deze agenda worden niet gewist. Facturen moet je 10 jaar bewaren.</p>
+      <p class="form-message is-error" id="kl-dlg-msg" role="alert" hidden></p>
+      <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button" data-close>Niet wissen</button><button class="btn btn-danger btn-sm" type="button" id="kl-confirm">Definitief wissen</button></div>
     </div>
   </dialog>
 
@@ -350,6 +464,9 @@
   <script src="assets/js/services.js"></script>
   <script src="assets/js/admin-shop.js"></script>
   <script src="assets/js/admin-specials.js"></script>
+  <script src="assets/js/admin-klanten.js"></script>
+  <script src="assets/js/admin-kassa.js"></script>
+  <script src="assets/js/admin-mail.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   (function () {
@@ -365,7 +482,7 @@
       return;
     }
     var db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
-    window.ELUNEYA_ADMIN = { db: db, setSpecials: setSpecials };   // voor admin-shop.js en admin-specials.js (zelfde ingelogde sessie)
+    window.ELUNEYA_ADMIN = { db: db, setSpecials: setSpecials, refresh: refresh };   // voor admin-shop.js en admin-specials.js (zelfde ingelogde sessie)
     var TREAT = {}; DATA.services.forEach(function (s) { TREAT[s.slug] = s; });
     var HOURS = DATA.openingHours, BUFFER = DATA.rules.bufferMinutes;
     var DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
@@ -423,7 +540,7 @@
         col.append(head, el('p', 'hrs', closed ? 'Geblokkeerd' : h ? h[0] + ' – ' + h[1] : 'Gesloten'));
         (q.data || []).filter(function (b) { return b.booking_date === key; }).forEach(function (b) {
           var a = el('button', 'appt' + (b.status !== 'bevestigd' ? ' cancelled' : '')); a.type = 'button';
-          a.append(el('strong', null, hm(b.start_time) + ' – ' + hm(b.end_time)), document.createTextNode(b.client_name + ' · ' + b.service_name));
+          a.append(el('strong', null, hm(b.start_time) + ' – ' + hm(b.end_time)), document.createTextNode(b.client_name + ' · ' + b.service_name + (b.paid_at ? ' · betaald' : '')));
           a.addEventListener('click', function () { openDetail(b); });
           col.append(a);
         });
@@ -445,7 +562,7 @@
         var row = el('div', 'row'); row.tabIndex = 0; row.setAttribute('role', 'button');
         var left = el('div');
         left.append(el('div', 'when', nice(b.booking_date) + ' · ' + hm(b.start_time) + ' – ' + hm(b.end_time)), el('div', 'who', b.client_name + ' — ' + b.service_name));
-        row.append(left, el('span', 'badge' + (b.status !== 'bevestigd' ? ' cancelled' : ''), b.status));
+        row.append(left, el('span', 'badge' + (b.status !== 'bevestigd' ? ' cancelled' : b.paid_at ? ' on' : ''), b.status === 'bevestigd' && b.paid_at ? 'betaald' : b.status));
         row.addEventListener('click', function () { openDetail(b); });
         row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(b); } });
         frag.append(row);
@@ -477,15 +594,16 @@
       [['Behandeling', b.service_name + ' (€ ' + Number(b.price_eur).toFixed(2).replace('.', ',') + ')'],
        ['Wanneer', nice(b.booking_date) + ', ' + hm(b.start_time) + ' – ' + hm(b.end_time)],
        ['Klant', b.client_name], ['Telefoon', b.client_phone || '—'], ['E-mail', b.client_email || '—'],
-       ['Opmerking', b.notes || '—'], ['Status', b.status], ['Geboekt op', new Date(b.created_at).toLocaleString('nl-BE')]]
+       ['Opmerking', b.notes || '—'], ['Status', b.status + (b.paid_at ? ' · betaald' : '')], ['Geboekt op', new Date(b.created_at).toLocaleString('nl-BE')]]
         .forEach(function (p) { dl.append(el('dt', null, p[0]), el('dd', null, p[1])); });
       var phone = (b.client_phone || '').replace(/[^\d+]/g, '').replace(/^0/, '32').replace(/^\+/, '');
       $('d-wa').hidden = !phone; $('d-wa').href = 'https://wa.me/' + phone;
       $('d-mail').hidden = !b.client_email; $('d-mail').href = 'mailto:' + (b.client_email || '');
-      $('d-cancel').hidden = b.status !== 'bevestigd';
+      $('d-pay').hidden = $('d-cancel').hidden = b.status !== 'bevestigd' || !!b.paid_at;   // betaald: eerst terugdraaien in de kassa
       $('d-cancel').textContent = 'Annuleren'; $('d-cancel').dataset.confirm = '';
       $('detail').showModal();
     }
+    $('d-pay').addEventListener('click', function () { $('detail').close(); window.ELUNEYA_ADMIN_KASSA.open(state.current); });
     $('d-cancel').addEventListener('click', async function () {
       var btn = this;
       if (!btn.dataset.confirm) { btn.dataset.confirm = '1'; btn.textContent = 'Zeker? Klik opnieuw'; return; }
@@ -548,9 +666,15 @@
         var v = b.dataset.view;
         document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         $('view-agenda').hidden = v !== 'agenda';
+        $('view-klanten').hidden = v !== 'klanten';
+        $('view-kassa').hidden = v !== 'kassa';
+        if (v === 'kassa') { window.ELUNEYA_ADMIN_KASSA.load(); }
+        if (v === 'klanten') { window.ELUNEYA_ADMIN_KLANTEN.load(); }
         $('view-specials').hidden = v !== 'specials';
         $('view-promos').hidden = v !== 'promos';
+        $('view-mail').hidden = v !== 'mail';
         $('view-shop').hidden = v !== 'shop';
+        if (v === 'mail') { window.ELUNEYA_ADMIN_MAIL.load(); }
         if (v === 'specials') { window.ELUNEYA_ADMIN_SPECIALS.load(); }
         if (v === 'promos') { renderPromos(); }
         if (v === 'shop' && window.ELUNEYA_ADMIN_SHOP) { window.ELUNEYA_ADMIN_SHOP.open(); }

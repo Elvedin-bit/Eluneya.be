@@ -25,11 +25,12 @@ const ALLOWED = [
   ['schema.sql', /execute\s+'drop policy if exists "admin beheert promotiebeelden"/i, 'eigen storage-policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
   ['specials.sql', /execute\s+'drop policy if exists "admin beheert specialbeelden"/i, 'eigen storage-policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
   ['specials.sql', /^\s*update\s+public\.treatments\s+set\s+is_special\s*=\s*true/i, 'eenmalig bij de eerste uitvoering: de drie bestaande specials worden als special gemarkeerd'],
+  ['klanten.sql', /^\s*delete\s+from\s+public\.mail_consents\s+m\s+where\s+m\.email\s*=\s*p_key;/i, 'binnen erase_client(): enkel op klik van de beheerder, één klant (AVG-recht op wissen)'],
   ['shop.sql', /execute\s+'drop policy if exists "admin beheert productbeelden"/i, 'eigen storage-policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
 ];
 const isDropIfExistsPolicyOrTrigger = (l) => /^\s*drop\s+(policy|trigger)\s+if\s+exists\b/i.test(l);   // gevolgd door een create van dezelfde naam
 
-for (const file of ['schema.sql', 'specials.sql', 'shop.sql']) {
+for (const file of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'kassa.sql', 'shop.sql']) {
   const lines = readFileSync(resolve(repo, 'supabase', file), 'utf8').split(/\r?\n/);
   let stripped = lines.map((l) => l.replace(/--.*$/, ''));
   const found = [], tolerated = [];

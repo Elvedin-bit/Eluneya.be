@@ -428,7 +428,7 @@ def footer():
     </div>
     <div class="footer-bottom">
       <p>© <span data-year>2026</span> Eluneya · {s['legal_name']} · {s['street']}, {s['postal']} {s['city']} · {L("Ondernemings- en btw-nummer", "Company and VAT number")} {s['vat_display']}</p>
-      <nav aria-label="{L("Juridisch", "Legal")}"><a href="{{BASE}}privacy.html">{L("Privacyverklaring", "Privacy policy")}</a><a href="{{BASE}}voorwaarden.html">{L("Algemene voorwaarden", "Terms and conditions")}</a></nav>
+      <nav aria-label="{L("Juridisch", "Legal")}"><a href="{{BASE}}privacy.html">{L("Privacy &amp; cookies", "Privacy &amp; cookies")}</a><a href="{{BASE}}voorwaarden.html">{L("Algemene voorwaarden", "Terms and conditions")}</a></nav>
     </div>
   </div>
 </footer>"""
@@ -636,7 +636,6 @@ def head(meta, path):
   <script src="{{BASE}}assets/js/config.js" defer></script>
   <script src="{{BASE}}assets/js/services.js" defer></script>
   <script src="{{BASE}}assets/js/specials.js" defer></script>
-  <script src="{{BASE}}assets/js/cookies.js" defer></script>
   <script src="{{BASE}}assets/js/promotions.js" defer></script>{dust_js}{cart_js}{meta.get('extra_head', '')}{ld}
 </head>"""
 
@@ -730,6 +729,7 @@ def build_services_js():
         "rules": {"slotStep": BOOKING["slot_step"], "bufferMinutes": BOOKING["buffer_minutes"],
                   "minNoticeHours": BOOKING["min_notice_hours"], "maxDaysAhead": BOOKING["max_days_ahead"]},
         "contact": {"whatsapp": SITE["whatsapp"], "phoneDisplay": SITE["phone_display"], "phoneE164": SITE["phone_e164"],
+                    "legalName": SITE["legal_name"], "vat": SITE["vat_display"], "email": SITE["email"],
                     "address": f'{SITE["street"]}, {SITE["postal"]} {SITE["city"]}'},
     }
     js = ("/* GEGENEREERD door src/build.py — niet met de hand aanpassen.\n"

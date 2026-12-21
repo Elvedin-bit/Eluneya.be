@@ -38,7 +38,6 @@
   <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/services.js" defer></script>
   <script src="../assets/js/specials.js" defer></script>
-  <script src="../assets/js/cookies.js" defer></script>
   <script src="../assets/js/promotions.js" defer></script>
   <script src="../assets/js/booking.js" defer></script>
   <script type="application/ld+json">
@@ -83,7 +82,7 @@
     <div class="container">
       <p class="eyebrow">Online calendar</p>
       <h1 class="h-display" id="page-title">Book an appointment</h1>
-      <p class="lead">Choose your treatment, a day and a time. You can see straight away which times are still free. All treatments are for women only.</p>
+      <p class="lead">Choose your treatment, a day and a time. You can see straight away which times are still free.</p>
     </div>
   </section>
 
@@ -165,6 +164,10 @@
               <textarea class="textarea" id="notes" name="notes" maxlength="800" aria-describedby="notes-hint"></textarea>
               <p class="hint" id="notes-hint">Please don't share medical information here; we will discuss that in person during your appointment.</p>
             </div>
+            <label class="check" style="margin-top:4px">
+              <input type="checkbox" id="reclame">
+              <span>Yes, I would like to receive an occasional email with promotions and season specials. I can unsubscribe at any time.</span>
+            </label>
             <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
               <label for="website">Leave this field empty</label>
               <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -174,7 +177,7 @@
           <div class="booking-summary" id="booking-summary" aria-live="polite">Choose a treatment, day and time.</div>
           <p class="form-message" id="form-message" role="alert" hidden></p>
           <button class="btn btn-dark" type="submit" id="submit-btn">Confirm appointment</button>
-          <p class="fineprint">You pay nothing now: the price shown includes VAT and is paid at the practice, after the treatment. Your details are only used to schedule and follow up your appointment. Read the <a class="text-link" href="privacy.html">privacy policy</a> and the <a class="text-link" href="voorwaarden.html">terms and conditions</a>.</p>
+          <p class="fineprint">You pay nothing now: the price shown includes VAT and is paid at the practice, after the treatment. Your details are used to schedule and follow up your appointment, and for promotional emails only if you tick the box. Read the <a class="text-link" href="privacy.html">privacy policy</a> and the <a class="text-link" href="voorwaarden.html">terms and conditions</a>.</p>
         </form>
 
         <div class="booking-card booking-done" id="booking-done" hidden tabindex="-1" aria-labelledby="done-title">
@@ -241,7 +244,7 @@
     </div>
     <div class="footer-bottom">
       <p>© <span data-year>2026</span> Eluneya · Aida Alagić · Jan Breydelstraat 1, 8560 Wevelgem · Company and VAT number BE 1033.875.191</p>
-      <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="voorwaarden.html">Terms and conditions</a></nav>
+      <nav aria-label="Legal"><a href="privacy.html">Privacy &amp; cookies</a><a href="voorwaarden.html">Terms and conditions</a></nav>
     </div>
   </div>
 </footer>

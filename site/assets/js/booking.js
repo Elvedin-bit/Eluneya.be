@@ -32,7 +32,7 @@
     onlineWrap: $('online-wrap'), online: $('online'),
     prev: $('prev-week'), next: $('next-week'), weekLabel: $('week-label'),
     days: $('day-row'), slots: $('slot-row'),
-    name: $('name'), email: $('email'), phone: $('phone'), notes: $('notes'), honeypot: $('website'),
+    name: $('name'), email: $('email'), phone: $('phone'), notes: $('notes'), honeypot: $('website'), reclame: $('reclame'),
     promoToggle: $('promo-toggle'), promoField: $('promo-field'), promoCode: $('promo-code'), promoApply: $('promo-apply'), promoStatus: $('promo-status'),
     summary: $('booking-summary'), message: $('form-message'), submit: $('submit-btn'),
     doneDetails: $('done-details'), ics: $('ics-link')
@@ -428,6 +428,11 @@
     api('book_appointment', payload)
       .then(function (res) {
         delete cache[ymd(weekStart(state.offset))];
+        // Toestemming voor reclamemails, enkel met het vinkje. Lukt dit niet, dan blijft de afspraak gewoon staan (en is er geen toestemming).
+        if (el.reclame && el.reclame.checked) {
+          api('give_mail_consent', { p_booking: res.id, p_lang: EN ? 'en' : 'nl' }).catch(function () {});
+          el.reclame.checked = false;
+        }
         showDone(res, service);
       })
       .catch(handleError)

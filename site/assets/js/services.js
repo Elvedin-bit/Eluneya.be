@@ -205,6 +205,9 @@ window.ELUNEYA_DATA = {
     "whatsapp": "32483005304",
     "phoneDisplay": "0483 00 53 04",
     "phoneE164": "+32483005304",
+    "legalName": "Aida Alagić",
+    "vat": "BE 1033.875.191",
+    "email": "eluneya.aida@gmail.com",
     "address": "Jan Breydelstraat 1, 8560 Wevelgem"
   }
 };

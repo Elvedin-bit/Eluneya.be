@@ -17,7 +17,7 @@ const server = new EmbeddedPostgres({ databaseDir: join(dir, 'pg'), user: 'postg
 await server.initialise(); await server.start(); await server.createDatabase('t');
 const pool = new pg.Pool({ host: '127.0.0.1', port: PG, user: 'postgres', password: 'postgres', database: 't', max: 4 });
 await pool.query(supabaseBootstrapSql({ adminId: ADMIN, userId: USER }));
-for (const f of ['schema.sql', 'specials.sql', 'shop.sql']) await pool.query(readFileSync(join(repo, 'supabase', f), 'utf8'));
+for (const f of ['schema.sql', 'specials.sql', 'reclame.sql', 'klanten.sql', 'kassa.sql', 'shop.sql']) await pool.query(readFileSync(join(repo, 'supabase', f), 'utf8'));
 await pool.query(`insert into public.admins (user_id) values ('${ADMIN}')`);
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -50,7 +50,7 @@ async function rest(method, path, q, body, admin) {
     await c.query(`set local role ${admin ? 'authenticated' : 'anon'}`);
     const args = []; let out = null;
     if (path.startsWith('rpc/')) {
-      const p = Object.keys(body || {}).map((k) => { args.push(body[k]); return `${id(k)} => $${args.length}`; }).join(',');
+      const p = Object.keys(body || {}).map((k) => { args.push(body[k] && typeof body[k] === 'object' ? JSON.stringify(body[k]) : body[k]); return `${id(k)} => $${args.length}`; }).join(',');
       const fn = id(path.slice(4)), set = path === 'rpc/get_booked_slots';
       out = (await c.query(set ? `select coalesce(json_agg(x),'[]') r from public.${fn}(${p}) x` : `select to_json(public.${fn}(${p})) r`, args)).rows[0].r;
     } else if (method === 'GET') {

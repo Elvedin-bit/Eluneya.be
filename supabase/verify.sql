@@ -9,11 +9,11 @@
 -- =============================================================================
 with
 expected(tbl, area) as (values
-  ('treatments', 'agenda'), ('opening_hours', 'agenda'), ('closures', 'agenda'), ('bookings', 'agenda'), ('promotions', 'agenda'), ('admins', 'agenda'), ('season_specials', 'agenda'),
+  ('treatments', 'agenda'), ('opening_hours', 'agenda'), ('closures', 'agenda'), ('bookings', 'agenda'), ('promotions', 'agenda'), ('admins', 'agenda'), ('season_specials', 'agenda'), ('mail_consents', 'agenda'), ('sales', 'agenda'),
   ('product_categories', 'shop'), ('brands', 'shop'), ('products', 'shop'), ('product_attributes', 'shop'),
   ('product_images', 'shop'), ('product_variants', 'shop'), ('orders', 'shop'), ('order_items', 'shop')),
-allowed_anon_fn(fname) as (values ('get_booked_slots'), ('book_appointment'), ('get_price_quote'), ('place_order'), ('_valid_product_attributes')),
-sensitive(tbl) as (values ('admins'), ('bookings'), ('closures'), ('treatments'), ('opening_hours'), ('orders'), ('order_items')),
+allowed_anon_fn(fname) as (values ('get_booked_slots'), ('book_appointment'), ('get_price_quote'), ('give_mail_consent'), ('stop_mail'), ('place_order'), ('_valid_product_attributes')),
+sensitive(tbl) as (values ('admins'), ('bookings'), ('mail_consents'), ('sales'), ('closures'), ('treatments'), ('opening_hours'), ('orders'), ('order_items')),
 -- Tellingen van tabellen die (nog) niet hoeven te bestaan: de query-tekst wordt pas gekozen als de tabel er is.
 cnt as (select
   coalesce((xpath('/row/c/text()', query_to_xml(case when to_regclass('public.admins') is null then 'select 0 as c' else 'select count(*) as c from public.admins' end, false, true, '')))[1]::text::int, 0) as admins,
