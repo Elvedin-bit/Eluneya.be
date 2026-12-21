@@ -8,7 +8,8 @@
 (function () {
   'use strict';
   var KEY = 'eluneya:cookiemelding';
-  try { if (window.localStorage.getItem(KEY)) { return; } } catch (e) { /* opslag geblokkeerd: melding gewoon tonen */ }
+  var MAX = 180 * 86400000;   // hoogstens 6 maanden, zoals de Gegevensbeschermingsautoriteit aanraadt
+  try { if (Date.now() - (+window.localStorage.getItem(KEY) || 0) < MAX) { return; } } catch (e) { /* opslag geblokkeerd: melding gewoon tonen */ }
 
   var EN = /^en/i.test(document.documentElement.lang || '');
   var script = document.currentScript;
@@ -27,7 +28,7 @@
   text.append(link);
   ok.type = 'button'; ok.className = 'btn btn-light btn-sm'; ok.textContent = t('Begrepen', 'Got it');
   ok.addEventListener('click', function () {
-    try { window.localStorage.setItem(KEY, '1'); } catch (e) { /* dan komt ze volgende keer terug */ }
+    try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) { /* dan komt ze volgende keer terug */ }
     bar.remove();
     document.dispatchEvent(new Event('eluneya:cookies-gelezen'));   // promotions.js wacht hierop met de pop-up
   });

@@ -7,6 +7,7 @@
   <title>Agenda beheren — Eluneya</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dark.css" media="screen">
   <style>
     body { background: var(--cream); min-height: 100vh; }
     .topbar { background: var(--charcoal); color: var(--white); }
@@ -99,6 +100,24 @@
     .stock-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .stock-ctrl .input { width: 96px; min-height: 40px; }
     .stock-ctrl .select { width: 170px; min-height: 40px; }
+    /* Zelfde donkere stijl als de website (dark.css draait de kleuren om) */
+    @media screen {
+      body { background: radial-gradient(90% 60% at 50% 0%, #2b2119 0%, var(--white) 70%) fixed var(--white); }
+      .topbar { background: rgba(20, 16, 13, .8); color: var(--ivory); border-bottom: 1px solid var(--line); }
+      .panel { background: var(--glass); border-color: var(--glass-line); box-shadow: var(--glass-shadow); }
+      .day { background: rgba(20, 16, 13, .55); border-radius: 14px; }
+      .appt:hover { background: #33281f; }
+      .row:hover { background: rgba(245, 225, 200, .05); }
+      .tab[aria-pressed="true"] { background: var(--clay); color: var(--ink); border-color: var(--clay); }
+      .tab[aria-pressed="true"] .count, .count { background: var(--ink); color: var(--ivory); }
+      .badge.on { background: rgba(165, 194, 166, .14); }
+      .btn-danger { color: var(--ink); }
+      .btn-danger:hover { background: #f0b3a4; }
+      dialog { background: var(--cream); color: var(--charcoal); border: 1px solid var(--glass-line); }
+      dialog::backdrop { background: rgba(8, 6, 5, .75); }
+      .input::file-selector-button { font: inherit; font-size: 13px; margin-right: 12px; padding: 4px 14px; border: 1px solid var(--taupe); border-radius: 999px; background: transparent; color: var(--charcoal); cursor: pointer; }
+      .prow h3 { font-family: var(--serif); }
+    }
   </style>
 </head>
 <body>

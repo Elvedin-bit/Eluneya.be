@@ -43,6 +43,7 @@ Alles staat klaar in de repo:
 - `supabase/mails.sql`: de kolommen, de trigger bij een nieuwe afspraak en de dagelijkse taak om 08:00 UTC (09:00 in de winter, 10:00 in de zomer).
 - Getest met `cd test/e2e && node check_mails.mjs` (21 controles). Een voorbeeld van de mails: `voorbeeld/mails.html` (lokaal, niet in git).
 
+0. Zet in `src/pages/privacy.html` en `src/pages/en/privacy.html` de Resend-regel terug (staat in commentaar), vermeld de herinnering weer bij "Waarom" en bouw opnieuw.
 1. Resend → **API keys → Create**, rechten *Sending access*, domein `eluneya.be`. De sleutel niet in chat of git zetten.
 2. Supabase → Edge Functions → **Secrets**:
    - `RESEND_API_KEY` = de sleutel uit stap 1

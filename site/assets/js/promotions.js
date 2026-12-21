@@ -14,7 +14,6 @@
 
   var SPECIALS_DELAY = 1500;      // pop-up met enkel specials: kort na het openen van de pagina (ms)
   var COOKIE_WAIT = 10000;        // zolang krijgt de cookiemelding voorrang (ms)
-  var POPUP_REPEAT_DAYS = 7;      // een popup die gezien werd, komt pas na zoveel dagen terug
   var STORE = 'eluneya:';
   var root = document.documentElement;
   var script = document.currentScript;
@@ -116,14 +115,6 @@
   }
 
   /* ---------- popup: promoties + lopende season specials in één venster ---------- */
-  function seenRecently(id) {
-    var at = +read('localStorage', 'popup:' + id);
-    return at > 0 && Date.now() - at < POPUP_REPEAT_DAYS * 86400000;
-  }
-  function ids(promos, specials) {
-    return promos.map(function (p) { return p.id; }).concat(specials.map(function (s) { return 'special:' + s.slug; }));
-  }
-
   function promoBlock(p, first) {
     var box = node('div', 'promo-popup-offer'), until = untilText(p);
     if (until) { box.append(node('p', 'eyebrow', until)); }
@@ -202,7 +193,6 @@
         return;
       }
       opened = true;
-      ids(promos, specials).forEach(function (id) { write('localStorage', 'popup:' + id, String(Date.now())); });
       write('sessionStorage', 'popup-shown', '1');
       var dlg = buildPopup(promos, specials);
       document.body.append(dlg);
@@ -231,7 +221,6 @@
   if (onBooking) { return; }                                    // op de afsprakenpagina zijn ze al aan het boeken
   Promise.all([promos, window.ELUNEYA_SPECIALS ? window.ELUNEYA_SPECIALS() : null]).then(function (r) {
     var popup = r[0].filter(function (p) { return p.show_popup; }), specials = r[1] || [];
-    // Tonen zodra er iets nieuws bij is; wie alles al zag, ziet het pas na POPUP_REPEAT_DAYS terug.
-    if (ids(popup, specials).some(function (id) { return !seenRecently(id); })) { schedulePopup(popup, specials); }
+    if (popup.length || specials.length) { schedulePopup(popup, specials); }   // één keer per bezoek (sessionStorage)
   });
 })();
