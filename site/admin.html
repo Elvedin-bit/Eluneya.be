@@ -416,17 +416,16 @@
         <p id="ks-who" style="margin-bottom:14px"></p>
         <div id="ks-lines"></div>
         <div class="field"><label class="visually-hidden" for="ks-add">Iets toevoegen</label><select class="select" id="ks-add"></select></div>
-        <div class="grid-2">
-          <div class="field"><label for="ks-voucher">Met cadeaubon <span class="hint">(€)</span></label><input class="input" id="ks-voucher" inputmode="decimal" placeholder="0,00"></div>
-          <div class="field"><label for="ks-date">Datum</label><input class="input" id="ks-date" type="date" required></div>
-        </div>
+        <div class="field"><label for="ks-date">Datum</label><input class="input" id="ks-date" type="date" required></div>
         <p class="hint" id="ks-short" role="status"></p>
         <div class="ks-total"><span>Te betalen<br><span class="hint" id="ks-round"></span></span><strong id="ks-due"></strong></div>
         <div class="tabs" id="ks-methods" role="group" aria-label="Hoe betaalt de klant?">
           <button class="tab" type="button" data-method="cash">Cash</button>
           <button class="tab" type="button" data-method="overschrijving">Overschrijving</button>
           <button class="tab" type="button" data-method="app">Betaalapp</button>
+          <button class="tab" type="button" id="ks-bon" aria-pressed="false" aria-controls="ks-bon-box">Cadeaubon</button>
         </div>
+        <div class="field" id="ks-bon-box" style="margin-top:14px" hidden><label for="ks-voucher">Bedrag met cadeaubon <span class="hint">(€)</span></label><input class="input" id="ks-voucher" inputmode="decimal" placeholder="0,00" aria-describedby="ks-bon-hint"><p class="hint" id="ks-bon-hint" role="status" style="margin-top:6px"></p></div>
         <p class="form-message is-error" id="ks-msg" role="alert" style="margin-top:14px" hidden></p>
         <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button" data-close>Sluiten</button><button class="btn btn-dark btn-sm" type="submit" id="ks-save">Betaling ontvangen</button></div>
       </div>

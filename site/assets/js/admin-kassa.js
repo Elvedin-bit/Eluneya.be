@@ -67,13 +67,23 @@
     var short = lines().filter(function (l) { return l.left != null && l.qty > l.left; }).map(function (l) { return l.name + ' (nog ' + l.left + ')'; });
     $('ks-short').textContent = short.length ? 'Let op, volgens je shop te weinig voorraad: ' + short.join(', ') + '. Verkopen kan wel.' : '';
     $('ks-round').textContent = !isNaN(due) && pay !== due ? 'Cash afgerond op 5 cent (was ' + money(due) + ')' : '';
-    $('ks-methods').hidden = due === 0;
+    $('ks-methods').hidden = sum === 0;
+    $('ks-methods').querySelectorAll('[data-method]').forEach(function (b) { b.hidden = due === 0; });   // alles met de bon betaald
+    $('ks-bon-hint').textContent = due === 0 ? 'Volledig met cadeaubon betaald.' : due > 0 ? 'Staat er minder op de bon? Pas het bedrag aan. Kies hierboven hoe de klant de rest betaalt.' : '';
     return { sum: sum, due: due };
   }
   function pick(m) {
     method = m;
     $('ks-methods').querySelectorAll('[data-method]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.method === m)); });
     total();
+  }
+
+  function useBon(on) {                                        // aan: vult het hele bedrag in, aanpasbaar als er minder op de bon staat
+    var sum = on ? total().sum : 0;
+    $('ks-bon').setAttribute('aria-pressed', String(on)); $('ks-bon-box').hidden = !on;
+    $('ks-voucher').value = sum > 0 ? plain(sum) : '';
+    total();
+    if (on) { $('ks-voucher').focus(); $('ks-voucher').select(); }
   }
 
   async function fillPicker() {
@@ -109,7 +119,7 @@
 
   function open(b) {
     booking = b || null;
-    msg('ks-msg'); $('ks-lines').replaceChildren(); $('ks-voucher').value = '';
+    msg('ks-msg'); $('ks-lines').replaceChildren(); useBon(false);
     $('ks-title').textContent = b ? 'Afrekenen' : 'Losse verkoop';
     $('ks-who').textContent = b ? b.client_name + ' · ' + nice(b.booking_date) : ''; $('ks-who').hidden = !b;
     $('ks-date').value = $('ks-date').max = today();
@@ -127,6 +137,7 @@
   });
   $('ks-form').addEventListener('input', function () { msg('ks-msg'); total(); });
   $('ks-methods').addEventListener('click', function (e) { var b = e.target.closest('[data-method]'); if (b) { msg('ks-msg'); pick(b.dataset.method); } });
+  $('ks-bon').addEventListener('click', function () { msg('ks-msg'); useBon($('ks-bon-box').hidden); });
   $('ks-form').addEventListener('submit', async function (e) {
     e.preventDefault(); msg('ks-msg');
     var l = lines(), t = total();

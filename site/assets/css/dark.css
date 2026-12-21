@@ -259,7 +259,7 @@ main { overflow-x: clip; }
 
 /* Italiana heeft één gewicht en geen cursief: nooit laten namaken, kleine cursieve accenten blijven Cormorant */
 h1, h2, h3, h4, .logo, .price, .promo-popup h2, .menu-item h3 { font-weight: 400; font-synthesis: none; }
-.logo { font-size: 24px; letter-spacing: .26em; }
+.logo { font-size: 25px; letter-spacing: .14em; }   /* zelfde letter als de titels */
 h1 em, h2 em, .mobile-menu a[aria-current="page"] { font-style: normal; }
 .pillar .num, .journey .num, .ritual .num, .journey .tagline, .step-title .n, .price-tag, .quote { font-family: var(--serif-italic); }
 .menu-item h3 { font-size: 1.6rem; }
@@ -284,8 +284,8 @@ h2, .h-section { line-height: 1.2; }
 .menu-item h3 { font-size: 1.25rem; }
 .offer-card h3 { font-size: 1.4rem; }
 .ritual h3 { font-size: 1.65rem; }
-/* Gewone zinnen, prijzen en logo blijven Italiana: de titelletter heeft alleen hoofdletters */
-.logo, .price, .offer-card .from, .p-price, .cart-line .line-total, .sum-row.total { font-family: "Italiana", "Cormorant Garamond", serif; }
+/* Gewone zinnen en prijzen blijven Italiana: de titelletter heeft alleen hoofdletters */
+.price, .offer-card .from, .p-price, .cart-line .line-total, .sum-row.total { font-family: "Italiana", "Cormorant Garamond", serif; }
 h3, h4 { letter-spacing: -.02em; }
 @media (max-width: 350px) { h1, .h-display { font-size: 1.5rem; } }
 
