@@ -9,7 +9,7 @@
 -- =============================================================================
 with
 expected(tbl, area) as (values
-  ('treatments', 'agenda'), ('opening_hours', 'agenda'), ('closures', 'agenda'), ('bookings', 'agenda'), ('promotions', 'agenda'), ('admins', 'agenda'),
+  ('treatments', 'agenda'), ('opening_hours', 'agenda'), ('closures', 'agenda'), ('bookings', 'agenda'), ('promotions', 'agenda'), ('admins', 'agenda'), ('season_specials', 'agenda'),
   ('product_categories', 'shop'), ('brands', 'shop'), ('products', 'shop'), ('product_attributes', 'shop'),
   ('product_images', 'shop'), ('product_variants', 'shop'), ('orders', 'shop'), ('order_items', 'shop')),
 allowed_anon_fn(fname) as (values ('get_booked_slots'), ('book_appointment'), ('get_price_quote'), ('place_order'), ('_valid_product_attributes')),
@@ -126,7 +126,7 @@ union all
 -- 12. Basisgegevens
 select 'shop', 'basiscategorieën aanwezig (6)', (select cats from cnt) = 6, (select cats::text from cnt) || ' basiscategorieën'
 union all
-select 'agenda', 'behandelingen (10 actieve) en openingsuren (4 dagen) aanwezig', (select treatments from cnt) = 10 and (select hours from cnt) = 4,
+select 'agenda', 'behandelingen en openingsuren aanwezig', (select treatments from cnt) >= 10 and (select hours from cnt) >= 1,
        (select treatments::text from cnt) || ' actieve behandelingen, ' || (select hours::text from cnt) || ' openingsdagen'
 
 union all

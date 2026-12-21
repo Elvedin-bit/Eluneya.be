@@ -37,6 +37,8 @@ create table if not exists public.treatments (
   price_eur     numeric(7,2) not null check (price_eur >= 0),
   active        boolean not null default true
 );
+-- true = season special, door Aida zelf beheerd in admin.html (zie specials.sql); blijft hieronder ongemoeid
+alter table public.treatments add column if not exists is_special boolean not null default false;
 
 create table if not exists public.opening_hours (
   dow     smallint primary key check (dow between 0 and 6), -- 0 = zondag … 6 = zaterdag
@@ -180,13 +182,10 @@ create policy "publiek leest lopende promoties" on public.promotions for select 
 
 -- ------------------------------------------------------------------ gegevens ---
 -- Behandelingen die niet meer in de lijst staan, worden niet meer boekbaar.
-update public.treatments set active = false;
+update public.treatments set active = false where not is_special;
 insert into public.treatments (slug, name, duration_min, price_eur) values
 -- @services-start
   ('intakegesprek', 'Intakegesprek', 30, 0.00),
-  ('melt-away', 'Melt Away', 45, 55.00),
-  ('higher-self', 'Higher Self', 60, 75.00),
-  ('go-within', 'Go Within', 75, 95.00),
   ('iron-back-mind-reset', 'Iron back & mind reset', 50, 65.00),
   ('back-in-control', 'Back in control', 40, 50.00),
   ('mind-control', 'Mind control', 30, 40.00),

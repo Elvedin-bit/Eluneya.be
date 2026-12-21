@@ -67,6 +67,11 @@
     .badge.off { color: var(--text-soft); }
     .badge.plain { background: transparent; border: 1px solid var(--line); color: var(--text-soft); }
     .checks { display: grid; gap: 10px; margin: 4px 0 18px; }
+    .photo-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .photo-pick { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--sand); cursor: pointer; }
+    .photo-pick img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-pick[aria-pressed="true"] { border-color: var(--taupe-dark); box-shadow: 0 0 0 2px var(--taupe-dark); }
+    #sp-dialog summary { cursor: pointer; }
     .img-preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: var(--sand); }
     .btn-danger { background: var(--error); color: var(--white); }
     .btn-danger:hover { background: #7d3326; }
@@ -126,6 +131,7 @@
     <div id="app-view" hidden>
       <div class="tabs view-tabs" role="group" aria-label="Onderdeel">
         <button class="tab" type="button" data-view="agenda" aria-pressed="true">Agenda</button>
+        <button class="tab" type="button" data-view="specials" aria-pressed="false">Season specials</button>
         <button class="tab" type="button" data-view="promos" aria-pressed="false">Promoties</button>
         <button class="tab" type="button" data-view="shop" aria-pressed="false">Shop</button>
       </div>
@@ -168,6 +174,19 @@
           <div><button class="btn btn-outline btn-sm" type="submit">Dagen blokkeren</button></div>
         </form>
       </section>
+      </div>
+
+      <!-- Season specials (assets/js/admin-specials.js) -->
+      <div id="view-specials" hidden>
+        <section class="panel" aria-labelledby="sp-head">
+          <div class="panel-head">
+            <h2 id="sp-head">Season specials</h2>
+            <button class="btn btn-dark btn-sm" type="button" id="sp-new">+ Nieuwe special</button>
+          </div>
+          <p class="lead" style="margin-bottom:16px">Wat je hier opslaat, staat meteen op de website en in de agenda. Met een einddatum verdwijnt een special vanzelf. Bestaande afspraken blijven altijd staan, ook als je een special verbergt of verwijdert.</p>
+          <p class="form-message is-error" id="sp-msg" role="alert" hidden></p>
+          <div class="list" id="sp-list" aria-live="polite"></div>
+        </section>
       </div>
 
       <!-- Promoties -->
@@ -224,6 +243,42 @@
     </form>
   </dialog>
 
+  <!-- Season special toevoegen / bewerken -->
+  <dialog id="sp-dialog" aria-labelledby="sp-title">
+    <form id="sp-form" novalidate>
+      <div class="dlg-head"><h2 id="sp-title">Nieuwe special</h2><button class="icon-btn" type="button" data-close aria-label="Sluiten">✕</button></div>
+      <div class="dlg-body">
+        <div class="field"><label for="sp-name">Naam *</label><input class="input" id="sp-name" type="text" maxlength="60" required></div>
+        <div class="grid-2">
+          <div class="field"><label for="sp-duration">Duur in minuten *</label><input class="input" id="sp-duration" type="number" min="15" max="240" step="5" inputmode="numeric" required></div>
+          <div class="field"><label for="sp-price">Prijs in euro *</label><input class="input" id="sp-price" type="number" min="0" max="2000" step="0.01" inputmode="decimal" required></div>
+        </div>
+        <div class="field"><label for="sp-desc">Beschrijving <span class="hint">(max. 600 tekens)</span></label><textarea class="textarea" id="sp-desc" maxlength="600" rows="4"></textarea></div>
+        <div class="field"><label for="sp-inc">Inbegrepen <span class="hint">(één per regel, bv. Rugmassage)</span></label><textarea class="textarea" id="sp-inc" rows="5"></textarea></div>
+        <div class="grid-2">
+          <div class="field"><label for="sp-from">Vanaf <span class="hint">(leeg = meteen)</span></label><input class="input" id="sp-from" type="date"></div>
+          <div class="field"><label for="sp-to">Tot en met <span class="hint">(leeg = geen einde)</span></label><input class="input" id="sp-to" type="date"></div>
+        </div>
+        <p class="hint" style="margin:-6px 0 16px">Klanten kunnen enkel boeken voor een dag binnen deze periode.</p>
+        <div class="field">
+          <label for="sp-file">Foto <span class="hint">(kies er een van de website of upload je eigen foto)</span></label>
+          <img class="img-preview" id="sp-preview" alt="Gekozen foto" hidden>
+          <div class="photo-picks" id="sp-photos" role="group" aria-label="Foto's van de website"></div>
+          <input class="input" id="sp-file" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <details class="field">
+          <summary>Engelse versie <span class="hint">(optioneel; leeg = de Engelse site toont het Nederlands)</span></summary>
+          <div class="field" style="margin-top:14px"><label for="sp-name-en">Naam in het Engels</label><input class="input" id="sp-name-en" type="text" maxlength="60"></div>
+          <div class="field"><label for="sp-desc-en">Beschrijving in het Engels</label><textarea class="textarea" id="sp-desc-en" maxlength="600" rows="4"></textarea></div>
+          <div class="field"><label for="sp-inc-en">Inbegrepen in het Engels <span class="hint">(één per regel)</span></label><textarea class="textarea" id="sp-inc-en" rows="5"></textarea></div>
+        </details>
+        <div class="checks"><label class="check"><input type="checkbox" id="sp-active" checked><span>Tonen op de website en in de agenda</span></label></div>
+        <p class="form-message is-error" id="sp-form-msg" role="alert" hidden></p>
+        <div class="dlg-actions"><button class="btn btn-outline btn-sm" type="button" data-close>Annuleren</button><button class="btn btn-dark btn-sm" type="submit" id="sp-submit">Special opslaan</button></div>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Promotie toevoegen / bewerken -->
   <dialog id="promo-dialog" aria-labelledby="p-title">
     <form id="promo-form" novalidate>
@@ -275,6 +330,7 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/services.js"></script>
   <script src="assets/js/admin-shop.js"></script>
+  <script src="assets/js/admin-specials.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   (function () {
@@ -290,7 +346,7 @@
       return;
     }
     var db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
-    window.ELUNEYA_ADMIN = { db: db };   // voor admin-shop.js (zelfde ingelogde sessie)
+    window.ELUNEYA_ADMIN = { db: db, setSpecials: setSpecials };   // voor admin-shop.js en admin-specials.js (zelfde ingelogde sessie)
     var TREAT = {}; DATA.services.forEach(function (s) { TREAT[s.slug] = s; });
     var HOURS = DATA.openingHours, BUFFER = DATA.rules.bufferMinutes;
     var DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
@@ -318,6 +374,7 @@
       if (!adm.data) { info('Geen toegang', 'Dit account heeft geen beheerrechten. Voeg het toe aan de tabel admins (zie supabase/schema.sql).'); $('logout').hidden = false; return; }
       show('app');
       refresh();
+      window.ELUNEYA_ADMIN_SPECIALS.load();              // specials ook kiesbaar bij afspraken en promoties
       if (window.ELUNEYA_ADMIN_SHOP) { window.ELUNEYA_ADMIN_SHOP.countNew(); }   // aantal nieuwe bestellingen in het tabblad
     }
     $('login-view').addEventListener('submit', async function (e) {
@@ -472,8 +529,10 @@
         var v = b.dataset.view;
         document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         $('view-agenda').hidden = v !== 'agenda';
+        $('view-specials').hidden = v !== 'specials';
         $('view-promos').hidden = v !== 'promos';
         $('view-shop').hidden = v !== 'shop';
+        if (v === 'specials') { window.ELUNEYA_ADMIN_SPECIALS.load(); }
         if (v === 'promos') { renderPromos(); }
         if (v === 'shop' && window.ELUNEYA_ADMIN_SHOP) { window.ELUNEYA_ADMIN_SHOP.open(); }
       });
@@ -563,6 +622,23 @@
         var o = el('option', null, s.name + ' (' + money(s.price) + ')'); o.value = s.slug; psel.append(o);
       });
     })();
+
+    // Season specials (admin-specials.js) in de keuzelijsten van Nieuwe afspraak en Promoties
+    function setSpecials(list) {
+      [sel, psel].forEach(function (s) {
+        var keep = s.value, group = el('optgroup');
+        s.querySelectorAll('optgroup').forEach(function (g) { g.remove(); });
+        group.label = 'Season specials';
+        list.forEach(function (x) {
+          var price = Number(x.price_eur);
+          TREAT[x.slug] = { slug: x.slug, name: x.name, duration: x.duration_min, price: price };
+          if (s === psel && !(price > 0)) { return; }
+          var o = el('option', null, x.name + (s === sel ? ' (' + x.duration_min + ' min)' : ' (' + money(price) + ')')); o.value = x.slug; group.append(o);
+        });
+        if (group.children.length) { s.append(group); }
+        s.value = keep; if (s.selectedIndex < 0) { s.selectedIndex = 0; }
+      });
+    }
 
     function syncTypeHint() {
       var pct = $('p-type').value === 'percentage', v = $('p-value');

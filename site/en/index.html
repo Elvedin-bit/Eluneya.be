@@ -38,6 +38,8 @@
   <script src="../assets/js/main.js" defer></script>
   <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/services.js" defer></script>
+  <script src="../assets/js/specials.js" defer></script>
+  <script src="../assets/js/cookies.js" defer></script>
   <script src="../assets/js/promotions.js" defer></script>
   <script src="../assets/js/stof.js" defer></script>
   <script type="application/ld+json">
@@ -112,36 +114,6 @@
           "@type": "Service",
           "name": "Intake session",
           "category": "Intake session"
-        }
-      },
-      {
-        "@type": "Offer",
-        "price": "55.00",
-        "priceCurrency": "EUR",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Melt Away",
-          "category": "Season specials"
-        }
-      },
-      {
-        "@type": "Offer",
-        "price": "75.00",
-        "priceCurrency": "EUR",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Higher Self",
-          "category": "Season specials"
-        }
-      },
-      {
-        "@type": "Offer",
-        "price": "95.00",
-        "priceCurrency": "EUR",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Go Within",
-          "category": "Season specials"
         }
       },
       {
@@ -400,11 +372,11 @@
         <p class="lead reveal d1">Every treatment starts with attention: for your body, your mind or your heart.</p>
       </div>
       <div class="offer-grid">
-        <article class="offer-card reveal">
+        <article class="offer-card reveal" data-specials-card>
           <div class="media ratio-tall"><img src="../assets/img/reset-kaars-lg.webp" srcset="../assets/img/reset-kaars-sm.webp 640w, ../assets/img/reset-kaars-lg.webp 1200w" sizes="(min-width: 1100px) 25vw, (min-width: 700px) 50vw, 100vw" width="1200" height="2187" alt="A burning candle with rising incense smoke" loading="lazy" decoding="async"></div>
           <h3>Season specials</h3>
-          <p>Rituals with a vibration plate, massage and energy work, attuned to the season.</p>
-          <span class="from">from € 55</span>
+          <p>Seasonal rituals where body, energy and calm come together.</p>
+          <span class="from" data-specials-from></span>
           <a class="arrow-link card-link" href="behandelingen.html#season-specials">Discover<span class="visually-hidden"> the season specials</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
         </article>
         <article class="offer-card reveal d1">

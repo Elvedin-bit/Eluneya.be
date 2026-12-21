@@ -37,6 +37,8 @@
   <script src="../assets/js/main.js" defer></script>
   <script src="../assets/js/config.js" defer></script>
   <script src="../assets/js/services.js" defer></script>
+  <script src="../assets/js/specials.js" defer></script>
+  <script src="../assets/js/cookies.js" defer></script>
   <script src="../assets/js/promotions.js" defer></script>
   <script src="../assets/js/stof.js" defer></script>
   <script type="application/ld+json">
@@ -85,7 +87,7 @@
       <p class="lead">Massages, facials and seasonal rituals, always with attention to your body, your mind and your heart. Unsure? Start with a free intake session.</p>
       <nav class="btn-group" aria-label="Jump to category" style="margin-top:36px">
         <a class="btn btn-outline" href="#intake">Intake</a>
-        <a class="btn btn-outline" href="#season-specials">Season specials</a>
+        <a class="btn btn-outline" href="#season-specials" data-specials-link hidden>Season specials</a>
         <a class="btn btn-outline" href="#back-reset">Back Reset</a>
         <a class="btn btn-outline" href="#facials">Facials</a>
         <a class="btn btn-outline" href="#head-massage">Head massage</a>
@@ -108,31 +110,10 @@
 </article></div>
   </div>
 </section>
-<section class="menu-category reveal has-cards" id="season-specials" aria-labelledby="h-season-specials">
+<section class="menu-category reveal has-cards" id="season-specials" aria-labelledby="h-season-specials" hidden>
   <div class="menu-body">
-  <div class="menu-category-head"><h2 id="h-season-specials">Season specials</h2><p>Seasonal rituals where body, energy and calm come together. Every ritual starts on the vibration plate. Available in October, November and December.</p></div>
-  <div class="ritual-grid"><article class="ritual">
-  <div class="media"><img src="../assets/img/cupping-lg.webp" srcset="../assets/img/cupping-sm.webp 640w, ../assets/img/cupping-lg.webp 736w" sizes="(min-width: 900px) 33vw, 100vw" width="736" height="1104" alt="" loading="lazy" decoding="async"></div>
-  <p class="num">Ritual 1</p>
-  <h3>Melt Away</h3>
-  <p class="ritual-meta"><span class="price">€ 55,00</span><span>45 min</span></p>
-  <p class="desc">A relaxing back massage with cupping and hot stones while you lie on the vibration plate. Incense cleanses your energy to bring your vagus nerve back into balance.</p><ul class="includes" aria-label="Included"><li>Vibration plate</li><li>Back massage</li><li>Cupping</li><li>Hot stone</li><li>Energetic reset with incense</li></ul>
-  <a class="btn btn-outline" href="afspraak.html?behandeling=melt-away">Book Melt Away</a>
-</article><article class="ritual">
-  <div class="media"><img src="../assets/img/facial-gelaat-lg.webp" srcset="../assets/img/facial-gelaat-sm.webp 640w, ../assets/img/facial-gelaat-lg.webp 736w" sizes="(min-width: 900px) 33vw, 100vw" width="736" height="981" alt="" loading="lazy" decoding="async"></div>
-  <p class="num">Ritual 2</p>
-  <h3>Higher Self</h3>
-  <p class="ritual-meta"><span class="price">€ 75,00</span><span>1h</span></p>
-  <p class="desc">Facial care and a head massage while you lie on the vibration plate and your stress melts away, supported by aromatherapy and heart chakra healing.</p><ul class="includes" aria-label="Included"><li>Vibration plate</li><li>Facial care</li><li>Head massage</li><li>Heart chakra healing</li><li>Aromatherapy</li></ul>
-  <a class="btn btn-outline" href="afspraak.html?behandeling=higher-self">Book Higher Self</a>
-</article><article class="ritual">
-  <div class="media"><img src="../assets/img/zee-meditatie-lg.webp" srcset="../assets/img/zee-meditatie-sm.webp 640w, ../assets/img/zee-meditatie-lg.webp 800w" sizes="(min-width: 900px) 33vw, 100vw" width="800" height="1200" alt="" loading="lazy" decoding="async"></div>
-  <p class="num">Ritual 3</p>
-  <h3>Go Within</h3>
-  <p class="ritual-meta"><span class="price">€ 95,00</span><span>1h15</span></p>
-  <p class="desc">A head, neck and shoulder massage on the vibration plate, with attention to your root chakra. Through meditation, self-reflection and foot reflexology you slow down, turn inward and embrace yourself.</p><ul class="includes" aria-label="Included"><li>Vibration plate</li><li>Head, neck and shoulder massage</li><li>Foot reflexology</li><li>Root chakra healing</li><li>Meditation &amp; reflection</li></ul>
-  <a class="btn btn-outline" href="afspraak.html?behandeling=go-within">Book Go Within</a>
-</article></div>
+  <div class="menu-category-head"><h2 id="h-season-specials">Season specials</h2><p>Seasonal rituals where body, energy and calm come together.</p></div>
+  <div class="ritual-grid"></div>
   </div>
 </section>
 <section class="menu-category reveal has-photo" id="back-reset" aria-labelledby="h-back-reset">

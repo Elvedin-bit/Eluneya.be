@@ -17,17 +17,19 @@ const FORBIDDEN = [
 // Beoordeelde uitzonderingen: [bestand, regex van de regel, reden]
 const ALLOWED = [
   ['schema.sql', /^\s*delete\s+from\s+public\.opening_hours\s*;/i, 'openingsuren worden bij elke run opnieuw gezet uit build.py (tabel is nieuw; bij herhaling gaan handmatige wijzigingen in die tabel verloren)'],
-  ['schema.sql', /^\s*update\s+public\.treatments\s+set\s+active\s*=\s*false\s*;/i, 'behandelingen die niet meer in de lijst staan worden uitgeschakeld (niet verwijderd); de lijst wordt direct daarna opnieuw geactiveerd'],
+  ['schema.sql', /^\s*update\s+public\.treatments\s+set\s+active\s*=\s*false\s+where\s+not\s+is_special\s*;/i, 'behandelingen die niet meer in de lijst staan worden uitgeschakeld (niet verwijderd); de lijst wordt direct daarna opnieuw geactiveerd'],
   ['schema.sql', /^\s*update\s+public\.bookings\s+set\s+list_price_eur\s*=\s*price_eur\s+where\s+list_price_eur\s+is\s+null\s*;/i, 'vult enkel de nieuwe kolom list_price_eur voor bestaande boekingen'],
   ['schema.sql', /^\s*drop\s+function\s+if\s+exists\s+public\.book_appointment\(text, date, time, text, text, text, text\)\s*;/i, 'oude functiesignatuur vervangen door de uitgebreide versie (nieuwe functie staat er meteen onder)'],
   ['schema.sql', /execute\s+'drop policy if exists "(Admin volledige toegang|Publiek kan boeken)"/i, 'oude te ruime toegangsregels op appointments verwijderd (GEVOLG: de oude site kan niet meer boeken en elke ingelogde gebruiker verliest toegang; zie productieplan)'],
   ['schema.sql', /execute\s+'drop policy if exists "admin oude afspraken"/i, 'eigen policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
   ['schema.sql', /execute\s+'drop policy if exists "admin beheert promotiebeelden"/i, 'eigen storage-policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
+  ['specials.sql', /execute\s+'drop policy if exists "admin beheert specialbeelden"/i, 'eigen storage-policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
+  ['specials.sql', /^\s*update\s+public\.treatments\s+set\s+is_special\s*=\s*true/i, 'eenmalig bij de eerste uitvoering: de drie bestaande specials worden als special gemarkeerd'],
   ['shop.sql', /execute\s+'drop policy if exists "admin beheert productbeelden"/i, 'eigen storage-policy van dit script, direct opnieuw aangemaakt (herhaalbaarheid)'],
 ];
 const isDropIfExistsPolicyOrTrigger = (l) => /^\s*drop\s+(policy|trigger)\s+if\s+exists\b/i.test(l);   // gevolgd door een create van dezelfde naam
 
-for (const file of ['schema.sql', 'shop.sql']) {
+for (const file of ['schema.sql', 'specials.sql', 'shop.sql']) {
   const lines = readFileSync(resolve(repo, 'supabase', file), 'utf8').split(/\r?\n/);
   let stripped = lines.map((l) => l.replace(/--.*$/, ''));
   const found = [], tolerated = [];

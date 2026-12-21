@@ -37,6 +37,8 @@
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/services.js" defer></script>
+  <script src="assets/js/specials.js" defer></script>
+  <script src="assets/js/cookies.js" defer></script>
   <script src="assets/js/promotions.js" defer></script>
   <script src="assets/js/stof.js" defer></script>
   <script type="application/ld+json">
@@ -85,7 +87,7 @@
       <p class="lead">Massages, facials en seizoensrituelen, telkens met aandacht voor je lichaam, je hoofd en je hart. Twijfel je? Start met een gratis intakegesprek.</p>
       <nav class="btn-group" aria-label="Spring naar categorie" style="margin-top:36px">
         <a class="btn btn-outline" href="#intake">Intake</a>
-        <a class="btn btn-outline" href="#season-specials">Season specials</a>
+        <a class="btn btn-outline" href="#season-specials" data-specials-link hidden>Season specials</a>
         <a class="btn btn-outline" href="#back-reset">Back Reset</a>
         <a class="btn btn-outline" href="#facials">Facials</a>
         <a class="btn btn-outline" href="#head-massage">Head massage</a>
@@ -108,31 +110,10 @@
 </article></div>
   </div>
 </section>
-<section class="menu-category reveal has-cards" id="season-specials" aria-labelledby="h-season-specials">
+<section class="menu-category reveal has-cards" id="season-specials" aria-labelledby="h-season-specials" hidden>
   <div class="menu-body">
-  <div class="menu-category-head"><h2 id="h-season-specials">Season specials</h2><p>Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat. Geldig in oktober, november en december.</p></div>
-  <div class="ritual-grid"><article class="ritual">
-  <div class="media"><img src="assets/img/cupping-lg.webp" srcset="assets/img/cupping-sm.webp 640w, assets/img/cupping-lg.webp 736w" sizes="(min-width: 900px) 33vw, 100vw" width="736" height="1104" alt="" loading="lazy" decoding="async"></div>
-  <p class="num">Ritueel 1</p>
-  <h3>Melt Away</h3>
-  <p class="ritual-meta"><span class="price">€ 55,00</span><span>45 min</span></p>
-  <p class="desc">Een ontspannende rugmassage met cupping en hot stone terwijl je op de trilplaat ligt. Met wierook wordt je energie gereinigd, zodat je nervus vagus weer in balans komt.</p><ul class="includes" aria-label="Inbegrepen"><li>Trilplaat</li><li>Rugmassage</li><li>Cupping</li><li>Hotstone</li><li>Energetische reset met wierook</li></ul>
-  <a class="btn btn-outline" href="afspraak.html?behandeling=melt-away">Boek Melt Away</a>
-</article><article class="ritual">
-  <div class="media"><img src="assets/img/facial-gelaat-lg.webp" srcset="assets/img/facial-gelaat-sm.webp 640w, assets/img/facial-gelaat-lg.webp 736w" sizes="(min-width: 900px) 33vw, 100vw" width="736" height="981" alt="" loading="lazy" decoding="async"></div>
-  <p class="num">Ritueel 2</p>
-  <h3>Higher Self</h3>
-  <p class="ritual-meta"><span class="price">€ 75,00</span><span>1u</span></p>
-  <p class="desc">Een gelaatsverzorging en hoofdmassage terwijl je op de trilplaat ligt en je stress wegsmelt, ondersteund met aromatherapie en hartchakra-healing.</p><ul class="includes" aria-label="Inbegrepen"><li>Trilplaat</li><li>Gelaatsverzorging</li><li>Hoofdmassage</li><li>Hartchakra-healing</li><li>Aromatherapie</li></ul>
-  <a class="btn btn-outline" href="afspraak.html?behandeling=higher-self">Boek Higher Self</a>
-</article><article class="ritual">
-  <div class="media"><img src="assets/img/zee-meditatie-lg.webp" srcset="assets/img/zee-meditatie-sm.webp 640w, assets/img/zee-meditatie-lg.webp 800w" sizes="(min-width: 900px) 33vw, 100vw" width="800" height="1200" alt="" loading="lazy" decoding="async"></div>
-  <p class="num">Ritueel 3</p>
-  <h3>Go Within</h3>
-  <p class="ritual-meta"><span class="price">€ 95,00</span><span>1u15</span></p>
-  <p class="desc">Een hoofd-, nek- en schoudermassage op de trilplaat, met aandacht voor je wortelchakra. Met meditatie, zelfreflectie en voetreflexologie vertraag je, keer je naar binnen en omarm je jezelf.</p><ul class="includes" aria-label="Inbegrepen"><li>Trilplaat</li><li>Hoofd-, nek- en schoudermassage</li><li>Voetreflexologie</li><li>Wortelchakra-healing</li><li>Meditatie &amp; reflectie</li></ul>
-  <a class="btn btn-outline" href="afspraak.html?behandeling=go-within">Boek Go Within</a>
-</article></div>
+  <div class="menu-category-head"><h2 id="h-season-specials">Season specials</h2><p>Seizoensrituelen waarin lichaam, energie en rust samenkomen.</p></div>
+  <div class="ritual-grid"></div>
   </div>
 </section>
 <section class="menu-category reveal has-photo" id="back-reset" aria-labelledby="h-back-reset">

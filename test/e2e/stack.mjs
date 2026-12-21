@@ -59,8 +59,8 @@ async function apply(file) {
   await db.query(sql);
 }
 const files = {
-  'prod-sim': ['../Eluneya oudere versie/supabase-schema.sql', 'supabase/schema.sql', 'supabase/shop.sql'],
-  fresh: ['supabase/schema.sql', 'supabase/shop.sql'],
+  'prod-sim': ['../Eluneya oudere versie/supabase-schema.sql', 'supabase/schema.sql', 'supabase/specials.sql', 'supabase/shop.sql'],
+  fresh: ['supabase/schema.sql', 'supabase/specials.sql', 'supabase/shop.sql'],
   'shop-only': ['supabase/shop.sql'],
 }[mode];
 if (!files) { console.error('onbekende modus', mode); process.exit(1); }

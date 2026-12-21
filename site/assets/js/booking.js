@@ -40,6 +40,8 @@
 
   var SERVICES = {};
   DATA.services.forEach(function (s) { SERVICES[s.slug] = s; });
+  // Season specials lopen maar een bepaalde periode: buiten die dagen zijn ze niet te boeken.
+  function inPeriod(s, dateKey) { return !s || ((!s.from || dateKey >= s.from) && (!s.until || dateKey <= s.until)); }
   var HOURS = DATA.openingHours;           // { "1": ["18:30","20:30"], ... } 0 = zondag
   var RULES = DATA.rules;
   var CONTACT = DATA.contact;
@@ -136,7 +138,7 @@
   // ligt ze ver genoeg in de toekomst en overlapt ze geen bestaande afspraak (+ buffer)?
   function slotsFor(day, service) {
     var h = HOURS[String(day.getDay())];
-    if (!h || !service) { return []; }
+    if (!h || !service || !inPeriod(service, ymd(day))) { return []; }
     var open = toMin(h[0]), close = toMin(h[1]);
     var booked = bookedOn(ymd(day)) || [];
     var earliest = Date.now() + RULES.minNoticeHours * 3600 * 1000;
@@ -153,6 +155,7 @@
   function dayStatus(day, service) {
     if (day < today() || day > lastBookableDay()) { return 'past'; }
     if (!HOURS[String(day.getDay())]) { return 'closed'; }
+    if (!inPeriod(service, ymd(day))) { return 'past'; }
     if (!service || !bookedOn(ymd(day))) { return 'open'; }   // nog niets geladen of geen behandeling: niet voorbarig blokkeren
     return slotsFor(day, service).some(function (s) { return s.ok; }) ? 'open' : 'full';
   }
@@ -451,6 +454,10 @@
       state.slot = null;
       showMessage(t('Dit moment is niet (meer) beschikbaar. Kies een ander uur.', 'This time is no longer available. Please choose another time.'));
       loadWeek(true);
+    } else if (m.indexOf('special_niet_beschikbaar') > -1) {
+      state.slot = null;
+      showMessage(t('Deze season special kan op die dag niet geboekt worden. Kies een andere dag.', 'This season special cannot be booked on that day. Please choose another day.'));
+      render();
     } else if (m.indexOf('prijs_gewijzigd') > -1) {
       var np = parseFloat((m.match(/prijs_gewijzigd:([0-9.]+)/) || [])[1]);
       if (isFinite(np)) { state.forced = { slug: el.service.value, price: np }; }
@@ -523,6 +530,7 @@
   /* ---------- Start ---------- */
   var wanted = new URLSearchParams(window.location.search).get('behandeling');
   if (wanted && SERVICES[wanted]) { el.service.value = wanted; }
+  function openIfCode() { if (urlCode && !el.promoToggle.hidden && el.promoField.hidden) { el.promoToggle.click(); } }
 
   // Zit er deze week geen enkel boekbaar moment meer in? Begin dan bij volgende week.
   (function () {
@@ -540,5 +548,25 @@
   loadWeek();
   var urlCode = (new URLSearchParams(window.location.search).get('code') || '').trim().toUpperCase();
   if (/^[A-Z0-9_-]{3,20}$/.test(urlCode)) { el.promoCode.value = urlCode; }
-  refreshQuote(urlCode).then(function () { if (urlCode && !el.promoToggle.hidden) { el.promoToggle.click(); } });
+  refreshQuote(urlCode).then(openIfCode);
+
+  // Season specials komen uit de database (specials.js) en schuiven na het laden bij in de keuzelijst.
+  if (window.ELUNEYA_SPECIALS) {
+    window.ELUNEYA_SPECIALS().then(function (list) {
+      var group = $('specials-group');
+      if (group && list && list.length) {
+        DATA.services.forEach(function (s) {
+          if (!s.special) { return; }
+          SERVICES[s.slug] = s;
+          var o = document.createElement('option');
+          o.value = s.slug; o.textContent = sName(s) + ' — ' + (s.price === 0 ? t('Gratis', 'Free') : price(s.price));
+          group.appendChild(o);
+        });
+        group.hidden = false; group.disabled = false;
+      }
+      if (!wanted || el.service.value) { return; }
+      if (SERVICES[wanted]) { el.service.value = wanted; render(); refreshQuote(urlCode).then(openIfCode); }
+      else if (list) { showMessage(t('Deze behandeling is momenteel niet te boeken. Kies een andere behandeling.', 'This treatment cannot be booked at the moment. Please choose another treatment.'), 'info'); }
+    });
+  }
 })();

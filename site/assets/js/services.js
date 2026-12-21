@@ -13,36 +13,6 @@ window.ELUNEYA_DATA = {
       "showDuration": true
     },
     {
-      "slug": "melt-away",
-      "name": "Melt Away",
-      "nameEn": "Melt Away",
-      "category": "Season specials",
-      "categoryEn": "Season specials",
-      "duration": 45,
-      "price": 55,
-      "showDuration": true
-    },
-    {
-      "slug": "higher-self",
-      "name": "Higher Self",
-      "nameEn": "Higher Self",
-      "category": "Season specials",
-      "categoryEn": "Season specials",
-      "duration": 60,
-      "price": 75,
-      "showDuration": true
-    },
-    {
-      "slug": "go-within",
-      "name": "Go Within",
-      "nameEn": "Go Within",
-      "category": "Season specials",
-      "categoryEn": "Season specials",
-      "duration": 75,
-      "price": 95,
-      "showDuration": true
-    },
-    {
       "slug": "iron-back-mind-reset",
       "name": "Iron back & mind reset",
       "nameEn": "Iron back & mind reset",

@@ -12,6 +12,8 @@
   var DATA = window.ELUNEYA_DATA || { services: [] };
   if (!/^https:\/\/[^\s]+$/.test(CFG.supabaseUrl || '') || !CFG.supabaseKey) { return; }
 
+  var SPECIALS_DELAY = 1500;      // pop-up met enkel specials: kort na het openen van de pagina (ms)
+  var COOKIE_WAIT = 10000;        // zolang krijgt de cookiemelding voorrang (ms)
   var POPUP_REPEAT_DAYS = 7;      // een popup die gezien werd, komt pas na zoveel dagen terug
   var STORE = 'eluneya:';
   var root = document.documentElement;
@@ -113,16 +115,47 @@
     return true;
   }
 
-  /* ---------- popup ---------- */
-  function seenRecently(p) {
-    var t = +read('localStorage', 'popup:' + p.id);
-    return t > 0 && Date.now() - t < POPUP_REPEAT_DAYS * 86400000;
+  /* ---------- popup: promoties + lopende season specials in één venster ---------- */
+  function seenRecently(id) {
+    var at = +read('localStorage', 'popup:' + id);
+    return at > 0 && Date.now() - at < POPUP_REPEAT_DAYS * 86400000;
+  }
+  function ids(promos, specials) {
+    return promos.map(function (p) { return p.id; }).concat(specials.map(function (s) { return 'special:' + s.slug; }));
   }
 
-  function buildPopup(p) {
+  function promoBlock(p, first) {
+    var box = node('div', 'promo-popup-offer'), until = untilText(p);
+    if (until) { box.append(node('p', 'eyebrow', until)); }
+    box.append(node(first ? 'h2' : 'h3', null, p.title), node('p', 'promo-popup-badge', offerPhrase(p)));
+    if (p.description) { box.append(node('p', 'promo-popup-text', p.description)); }
+    if (p.requires_code) { box.append(node('p', 'promo-popup-hint', t('Vul je promotiecode in bij het boeken.', 'Enter your promo code when booking.'))); }
+    var cta = node('a', 'btn btn-dark', button(p));
+    cta.href = bookHref(p);
+    box.append(cta);
+    return box;
+  }
+
+  function specialsBlock(specials, first) {
+    var box = node('div', 'promo-popup-offer'), ul = node('ul', 'promo-popup-specials');
+    box.append(node('p', 'eyebrow', t('Nu bij Eluneya', 'Now at Eluneya')), node(first ? 'h2' : 'h3', null, 'Season specials'));
+    specials.forEach(function (s) {
+      var li = node('li'), a = node('a'), price = +s.price_eur, until = untilText({ end_date: s.valid_to });
+      a.href = BASE + (EN ? 'en/' : '') + 'afspraak.html?behandeling=' + encodeURIComponent(s.slug);
+      a.append(node('span', 'name', (EN && s.name_en) || s.name),
+        node('span', 'price', price === 0 ? t('Gratis', 'Free') : '€ ' + price.toFixed(2).replace('.', ',')),
+        node('span', 'meta', s.duration_min + ' min' + (until ? ' · ' + until.charAt(0).toLowerCase() + until.slice(1) : '')));
+      li.append(a); ul.append(li);
+    });
+    var more = node('a', 'btn btn-outline', t('Ontdek de specials', 'Discover the specials'));
+    more.href = BASE + (EN ? 'en/' : '') + 'behandelingen.html#season-specials';
+    box.append(ul, more);
+    return box;
+  }
+
+  function buildPopup(promos, specials) {
     var dlg = node('dialog', 'promo-popup');
-    var tid = 'promo-title-' + p.id.slice(0, 8);
-    dlg.setAttribute('aria-labelledby', tid);
+    dlg.setAttribute('aria-labelledby', 'promo-popup-title');
     var card = node('div', 'promo-popup-card');
     card.tabIndex = -1; card.setAttribute('autofocus', '');   // focus naar de kaart, niet naar de sluitknop
 
@@ -132,58 +165,73 @@
     close.innerHTML = CLOSE_SVG;
     card.append(close);
 
-    if (p.image_url && /^https:\/\//.test(p.image_url)) {
+    var image = promos.length && /^https:\/\//.test(promos[0].image_url || '') ? promos[0].image_url : null;
+    if (image) {
       var img = node('img', 'promo-popup-media');
-      img.src = p.image_url; img.alt = ''; img.decoding = 'async';
+      img.src = image; img.alt = ''; img.decoding = 'async';
       card.append(img);
     }
     var body = node('div', 'promo-popup-body');
-    var until = untilText(p);
-    if (until) { body.append(node('p', 'eyebrow', until)); }
-    var h = node('h2', null, p.title); h.id = tid;
-    body.append(h, node('p', 'promo-popup-badge', offerPhrase(p)));
-    if (p.description) { body.append(node('p', 'promo-popup-text', p.description)); }
-    if (p.requires_code) { body.append(node('p', 'promo-popup-hint', t('Vul je promotiecode in bij het boeken.', 'Enter your promo code when booking.'))); }
-    var cta = node('a', 'btn btn-dark', button(p));
-    cta.href = bookHref(p);
-    body.append(cta);
+    promos.forEach(function (p, i) { body.append(promoBlock(p, i === 0)); });
+    if (specials.length) { body.append(specialsBlock(specials, !promos.length)); }
+    body.querySelector('h2').id = 'promo-popup-title';
     card.append(body);
     dlg.append(card);
 
     function dismiss() { if (dlg.open) { dlg.close(); } }
     close.addEventListener('click', dismiss);
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) { dismiss(); } });   // klik naast de kaart
+    dlg.addEventListener('click', function (e) {                              // klik naast de kaart, of op een link op dezelfde pagina
+      if (e.target === dlg || e.target.closest('a')) { dismiss(); }
+    });
     dlg.addEventListener('close', function () { dlg.remove(); });
     return dlg;
   }
 
-  function schedulePopup(p) {
-    var dlg;
+  function schedulePopup(promos, specials) {
     if (typeof HTMLDialogElement === 'undefined' || read('sessionStorage', 'popup-shown')) { return; }
-    if (p.image_url && /^https:\/\//.test(p.image_url)) { new Image().src = p.image_url; }   // alvast laden
-    var tries = 0;
+    if (promos.length && /^https:\/\//.test(promos[0].image_url || '')) { new Image().src = promos[0].image_url; }   // alvast laden
+    var tries = 0, timer = null, opened = false;
     function attempt() {
+      window.clearTimeout(timer);
+      if (opened) { return; }
       var a = document.activeElement;
       var typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
       var busy = typing || document.querySelector('dialog[open]') || document.querySelector('.site-header.menu-open');
-      if (busy && tries++ < 6) { window.setTimeout(attempt, 5000); return; }   // niet storen tijdens typen of in het menu
-      if (busy) { return; }
-      write('localStorage', 'popup:' + p.id, String(Date.now()));
+      if (busy) {                                                             // niet storen tijdens typen of in het menu
+        if (tries++ < 6) { timer = window.setTimeout(attempt, 5000); }
+        return;
+      }
+      opened = true;
+      ids(promos, specials).forEach(function (id) { write('localStorage', 'popup:' + id, String(Date.now())); });
       write('sessionStorage', 'popup-shown', '1');
-      dlg = buildPopup(p);
+      var dlg = buildPopup(promos, specials);
       document.body.append(dlg);
       dlg.showModal();
     }
-    window.setTimeout(attempt, Math.max(0, Math.min(120, +p.popup_delay || 0)) * 1000);
+    var delay = promos.length ? Math.max(0, Math.min(120, +promos[0].popup_delay || 0)) * 1000 : SPECIALS_DELAY;
+    // Eerst de cookiemelding laten lezen: de pop-up komt na het wegklikken, of anders na COOKIE_WAIT.
+    if (document.querySelector('.cookie-bar')) {
+      document.addEventListener('eluneya:cookies-gelezen', function () { window.clearTimeout(timer); timer = window.setTimeout(attempt, 700); }, { once: true });
+      delay = Math.max(delay, COOKIE_WAIT);
+    }
+    timer = window.setTimeout(attempt, delay);
   }
 
   /* ---------- start ---------- */
-  load().then(function (list) {
-    if (!list.length) { return; }
+  function known(p) { return !p.service_slug || (DATA.services || []).some(function (s) { return s.slug === p.service_slug; }); }
+  var promos = load().then(function (list) {
+    // Een promotie op een season special: eerst de specials kennen. Loopt die special niet (meer), dan geen promotie tonen.
+    if (list.every(known) || !window.ELUNEYA_SPECIALS) { return list; }
+    return window.ELUNEYA_SPECIALS().then(function () { return list.filter(known); });
+  });
+  promos.then(function (list) {
     var banner = list.filter(function (p) { return p.show_banner; });
     for (var i = 0; i < banner.length; i++) { if (showBanner(banner[i])) { break; } }
-    if (onBooking) { return; }                                  // op de afsprakenpagina zijn ze al aan het boeken
-    var popup = list.filter(function (p) { return p.show_popup && !seenRecently(p); })[0];
-    if (popup) { schedulePopup(popup); }
+  });
+  if (onBooking) { return; }                                    // op de afsprakenpagina zijn ze al aan het boeken
+  Promise.all([promos, window.ELUNEYA_SPECIALS ? window.ELUNEYA_SPECIALS() : null]).then(function (r) {
+    var popup = r[0].filter(function (p) { return p.show_popup; }), specials = r[1] || [];
+    // Tonen zodra er iets nieuws bij is; wie alles al zag, ziet het pas na POPUP_REPEAT_DAYS terug.
+    if (ids(popup, specials).some(function (id) { return !seenRecently(id); })) { schedulePopup(popup, specials); }
   });
 })();

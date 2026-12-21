@@ -92,26 +92,12 @@ CATEGORIES = [
         ],
     },
     {
-        "id": "season-specials", "title": "Season specials", "cards": True,
-        "intro": "Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat. Geldig in oktober, november en december.",
-        "intro_en": "Seasonal rituals where body, energy and calm come together. Every ritual starts on the vibration plate. Available in October, November and December.",
-        "items": [
-            {"slug": "melt-away", "name": "Melt Away", "duration": 45, "price": 55, "show_duration": True, "photo": "cupping",
-             "desc": "Een ontspannende rugmassage met cupping en hot stone terwijl je op de trilplaat ligt. Met wierook wordt je energie gereinigd, zodat je nervus vagus weer in balans komt.",
-             "desc_en": "A relaxing back massage with cupping and hot stones while you lie on the vibration plate. Incense cleanses your energy to bring your vagus nerve back into balance.",
-             "includes": ["Trilplaat", "Rugmassage", "Cupping", "Hotstone", "Energetische reset met wierook"],
-             "includes_en": ["Vibration plate", "Back massage", "Cupping", "Hot stone", "Energetic reset with incense"]},
-            {"slug": "higher-self", "name": "Higher Self", "duration": 60, "price": 75, "show_duration": True, "photo": "facial-gelaat",
-             "desc": "Een gelaatsverzorging en hoofdmassage terwijl je op de trilplaat ligt en je stress wegsmelt, ondersteund met aromatherapie en hartchakra-healing.",
-             "desc_en": "Facial care and a head massage while you lie on the vibration plate and your stress melts away, supported by aromatherapy and heart chakra healing.",
-             "includes": ["Trilplaat", "Gelaatsverzorging", "Hoofdmassage", "Hartchakra-healing", "Aromatherapie"],
-             "includes_en": ["Vibration plate", "Facial care", "Head massage", "Heart chakra healing", "Aromatherapy"]},
-            {"slug": "go-within", "name": "Go Within", "duration": 75, "price": 95, "show_duration": True, "photo": "zee-meditatie",
-             "desc": "Een hoofd-, nek- en schoudermassage op de trilplaat, met aandacht voor je wortelchakra. Met meditatie, zelfreflectie en voetreflexologie vertraag je, keer je naar binnen en omarm je jezelf.",
-             "desc_en": "A head, neck and shoulder massage on the vibration plate, with attention to your root chakra. Through meditation, self-reflection and foot reflexology you slow down, turn inward and embrace yourself.",
-             "includes": ["Trilplaat", "Hoofd-, nek- en schoudermassage", "Voetreflexologie", "Wortelchakra-healing", "Meditatie & reflectie"],
-             "includes_en": ["Vibration plate", "Head, neck and shoulder massage", "Foot reflexology", "Root chakra healing", "Meditation & reflection"]},
-        ],
+        # Aida beheert de season specials zelf (admin.html → Season specials, supabase/specials.sql).
+        # De pagina toont een lege, verborgen sectie; assets/js/specials.js vult ze met wat nu geldt.
+        "id": "season-specials", "title": "Season specials", "live": True,
+        "intro": "Seizoensrituelen waarin lichaam, energie en rust samenkomen.",
+        "intro_en": "Seasonal rituals where body, energy and calm come together.",
+        "items": [],
     },
     {
         "id": "back-reset", "title": "Back Reset",
@@ -484,17 +470,6 @@ def services_menu():
             if it.get("includes"):
                 inc = f'<ul class="includes" aria-label="{L("Inbegrepen", "Included")}">' + "".join(f"<li>{esc(x)}</li>" for x in tr(it, "includes")) + "</ul>"
             todo = "" if it["show_duration"] else "<!-- CONTROLEREN: duur van deze behandeling (agenda rekent nu met " + str(it["duration"]) + " min) -->"
-            if c.get("cards"):
-                pic = picture(it["photo"], "", "(min-width: 900px) 33vw, 100vw")
-                items.append(f"""<article class="ritual">
-  <div class="media">{pic}</div>
-  <p class="num">{L("Ritueel", "Ritual")} {len(items) + 1}</p>
-  <h3>{esc(tr(it, 'name'))}</h3>
-  <p class="ritual-meta"><span class="price">{price_txt(it['price'])}</span>{"".join(f"<span>{m}</span>" for m in meta)}</p>
-  {desc}{inc}
-  <a class="btn btn-outline" href="{{BASE}}afspraak.html?behandeling={it['slug']}">{L("Boek", "Book")} {esc(tr(it, 'name'))}</a>
-</article>""")
-                continue
             items.append(f"""<article class="menu-item">{todo}
   <h3>{esc(tr(it, 'name'))}</h3><p class="price">{price_txt(it['price'])}</p>
   {meta_html}{desc}{inc}
@@ -504,10 +479,10 @@ def services_menu():
         if c["id"] in MENU_PHOTOS:
             pic = picture(MENU_PHOTOS[c["id"]], "", "(min-width: 900px) 34vw, 100vw")
             photo = f'\n  <div class="menu-photo"><div class="media">{pic}</div></div>'
-        out.append(f"""<section class="menu-category reveal{' has-photo' if photo else ' has-cards' if c.get('cards') else ''}" id="{c['id']}" aria-labelledby="h-{c['id']}">{photo}
+        out.append(f"""<section class="menu-category reveal{' has-photo' if photo else ' has-cards' if c.get('live') else ''}" id="{c['id']}" aria-labelledby="h-{c['id']}"{' hidden' if c.get('live') else ''}>{photo}
   <div class="menu-body">
   <div class="menu-category-head"><h2 id="h-{c['id']}">{tr(c, 'title')}</h2><p>{tr(c, 'intro')}</p></div>
-  <div class="{'ritual-grid' if c.get('cards') else 'menu-list'}">{''.join(items)}</div>
+  <div class="{'ritual-grid' if c.get('live') else 'menu-list'}">{''.join(items)}</div>
   </div>
 </section>""")
     return "\n".join(out)
@@ -530,6 +505,9 @@ def journeys_html():
 def booking_select():
     groups = []
     for c in CATEGORIES:
+        if c.get("live"):   # booking.js vult deze groep en toont ze enkel als er specials lopen
+            groups.append(f'<optgroup label="{esc(tr(c, "title"))}" id="specials-group" hidden disabled></optgroup>')
+            continue
         opts = "".join(
             f'<option value="{it["slug"]}">{esc(tr(it, "name"))} — {price_txt(it["price"])}</option>' for it in c["items"])
         groups.append(f'<optgroup label="{esc(tr(c, "title"))}">{opts}</optgroup>')
@@ -657,6 +635,8 @@ def head(meta, path):
   <script src="{{BASE}}assets/js/main.js" defer></script>
   <script src="{{BASE}}assets/js/config.js" defer></script>
   <script src="{{BASE}}assets/js/services.js" defer></script>
+  <script src="{{BASE}}assets/js/specials.js" defer></script>
+  <script src="{{BASE}}assets/js/cookies.js" defer></script>
   <script src="{{BASE}}assets/js/promotions.js" defer></script>{dust_js}{cart_js}{meta.get('extra_head', '')}{ld}
 </head>"""
 

@@ -182,8 +182,12 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 /* Season specials als drie rituelen */
 .women-note { max-width: 46rem; margin-bottom: clamp(48px, 7vw, 80px); padding-left: 24px; border-left: 1px solid var(--clay); font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; color: var(--charcoal); }
 .has-cards .menu-category-head { margin-bottom: 40px; }
-.ritual-grid { display: grid; gap: 28px; }
-@media (min-width: 900px) { .ritual-grid { grid-template-columns: repeat(3, 1fr); } }
+.ritual-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }   /* 1, 2, 4 … specials staan ook netjes in het midden */
+.ritual-grid .ritual { flex: 0 1 100%; min-width: 0; }
+@media (min-width: 900px) { .ritual-grid .ritual { flex-basis: calc((100% - 56px) / 3); } }
+.ritual-until { margin: -8px 0 16px; font-size: 13px; color: var(--taupe-text); }
+@media (min-width: 1100px) { .offer-grid.is-three { grid-template-columns: repeat(3, 1fr); } }
+.offer-card .from:empty::before { content: "\00a0"; }
 .ritual { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 18px 30px; border: 1px solid rgba(208, 180, 152, .32); background: var(--cream); }
 .ritual .media { width: 100%; aspect-ratio: 4 / 5; margin-bottom: 26px; }
 .ritual .media img[src*="massage-hoofd"] { object-position: 50% 100%; }
@@ -309,3 +313,20 @@ h3, h4 { letter-spacing: -.02em; }
   .stof .page-hero-media::after { display: none; }
 }
 .ritual-grid::before, .booking-layout::before { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+
+/* Pop-up met promoties en season specials */
+.promo-popup-offer + .promo-popup-offer { margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--line); }
+.promo-popup h3 { font-size: 1.6rem; margin: 0 0 14px; }
+.promo-popup-specials { margin: 0 0 24px; padding: 0; list-style: none; text-align: left; border-top: 1px solid var(--line); }
+.promo-popup-specials a { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.promo-popup-specials a:hover .name { color: var(--clay); }
+.promo-popup-specials .name { font-size: 1.05rem; }
+.promo-popup-specials .price { color: var(--clay); }
+.promo-popup-specials .meta { grid-column: 1 / -1; font-size: 13px; color: var(--text-soft); }
+
+/* Cookiemelding */
+.cookie-bar { position: fixed; z-index: 60; inset: auto 16px 16px; max-width: 640px; margin-inline: auto; display: flex; align-items: center; gap: 14px 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #2a2019; color: var(--ivory); font-size: 14px; line-height: 1.5; box-shadow: 0 20px 50px -15px rgba(0, 0, 0, .6); }
+.cookie-bar p { margin: 0; flex: 1; }
+.cookie-bar .btn { flex: none; }
+@media (max-width: 560px) { .cookie-bar { flex-direction: column; align-items: stretch; } }
+body:has(.promo-popup[open]) .cookie-bar { visibility: hidden; }
