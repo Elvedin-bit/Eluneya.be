@@ -30,7 +30,7 @@
   <link rel="manifest" href="site.webmanifest">
 
   <link rel="preload" href="assets/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/italiana-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eluneya-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/dark.css" media="screen">
   <script>document.documentElement.classList.add('js');</script>
@@ -38,6 +38,7 @@
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/services.js" defer></script>
   <script src="assets/js/promotions.js" defer></script>
+  <script src="assets/js/stof.js" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -111,21 +112,21 @@
   <div class="menu-body">
   <div class="menu-category-head"><h2 id="h-season-specials">Season specials</h2><p>Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat. Geldig in oktober, november en december.</p></div>
   <div class="ritual-grid"><article class="ritual">
-  <div class="media"><img src="assets/img/reset-kaars-lg.webp" srcset="assets/img/reset-kaars-sm.webp 640w, assets/img/reset-kaars-lg.webp 1200w" sizes="(min-width: 900px) 33vw, 100vw" width="1200" height="2187" alt="" loading="lazy" decoding="async"></div>
+  <div class="media"><img src="assets/img/cupping-lg.webp" srcset="assets/img/cupping-sm.webp 640w, assets/img/cupping-lg.webp 736w" sizes="(min-width: 900px) 33vw, 100vw" width="736" height="1104" alt="" loading="lazy" decoding="async"></div>
   <p class="num">Ritueel 1</p>
   <h3>Melt Away</h3>
   <p class="ritual-meta"><span class="price">€ 55,00</span><span>45 min</span></p>
   <p class="desc">Een ontspannende rugmassage met cupping en hot stone terwijl je op de trilplaat ligt. Met wierook wordt je energie gereinigd, zodat je nervus vagus weer in balans komt.</p><ul class="includes" aria-label="Inbegrepen"><li>Trilplaat</li><li>Rugmassage</li><li>Cupping</li><li>Hotstone</li><li>Energetische reset met wierook</li></ul>
   <a class="btn btn-outline" href="afspraak.html?behandeling=melt-away">Boek Melt Away</a>
 </article><article class="ritual">
-  <div class="media"><img src="assets/img/massage-hoofd-lg.webp" srcset="assets/img/massage-hoofd-sm.webp 640w, assets/img/massage-hoofd-lg.webp 1200w" sizes="(min-width: 900px) 33vw, 100vw" width="1200" height="1777" alt="" loading="lazy" decoding="async"></div>
+  <div class="media"><img src="assets/img/facial-gelaat-lg.webp" srcset="assets/img/facial-gelaat-sm.webp 640w, assets/img/facial-gelaat-lg.webp 736w" sizes="(min-width: 900px) 33vw, 100vw" width="736" height="981" alt="" loading="lazy" decoding="async"></div>
   <p class="num">Ritueel 2</p>
   <h3>Higher Self</h3>
   <p class="ritual-meta"><span class="price">€ 75,00</span><span>1u</span></p>
   <p class="desc">Een gelaatsverzorging en hoofdmassage terwijl je op de trilplaat ligt en je stress wegsmelt, ondersteund met aromatherapie en hartchakra-healing.</p><ul class="includes" aria-label="Inbegrepen"><li>Trilplaat</li><li>Gelaatsverzorging</li><li>Hoofdmassage</li><li>Hartchakra-healing</li><li>Aromatherapie</li></ul>
   <a class="btn btn-outline" href="afspraak.html?behandeling=higher-self">Boek Higher Self</a>
 </article><article class="ritual">
-  <div class="media"><img src="assets/img/binnen-strand-lg.webp" srcset="assets/img/binnen-strand-sm.webp 640w, assets/img/binnen-strand-lg.webp 1095w" sizes="(min-width: 900px) 33vw, 100vw" width="1095" height="858" alt="" loading="lazy" decoding="async"></div>
+  <div class="media"><img src="assets/img/zee-meditatie-lg.webp" srcset="assets/img/zee-meditatie-sm.webp 640w, assets/img/zee-meditatie-lg.webp 800w" sizes="(min-width: 900px) 33vw, 100vw" width="800" height="1200" alt="" loading="lazy" decoding="async"></div>
   <p class="num">Ritueel 3</p>
   <h3>Go Within</h3>
   <p class="ritual-meta"><span class="price">€ 95,00</span><span>1u15</span></p>
@@ -172,7 +173,8 @@
 </article></div>
   </div>
 </section>
-<section class="menu-category reveal" id="head-massage" aria-labelledby="h-head-massage">
+<section class="menu-category reveal has-photo" id="head-massage" aria-labelledby="h-head-massage">
+  <div class="menu-photo"><div class="media"><img src="assets/img/hoofdmassage-lg.webp" srcset="assets/img/hoofdmassage-sm.webp 640w, assets/img/hoofdmassage-lg.webp 800w" sizes="(min-width: 900px) 34vw, 100vw" width="800" height="1200" alt="" loading="lazy" decoding="async"></div></div>
   <div class="menu-body">
   <div class="menu-category-head"><h2 id="h-head-massage">Head massage</h2><p>Hoofdmassages brengen rust in je hoofd en ontspanning in je zenuwstelsel.</p></div>
   <div class="menu-list"><article class="menu-item">

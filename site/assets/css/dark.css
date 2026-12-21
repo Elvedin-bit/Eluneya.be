@@ -4,11 +4,12 @@
    De tokens zijn omgekeerd: --white is hier de donkere ondergrond, --charcoal de lichte tekst.
    Terug naar licht: DARK = False in src/build.py (sfeerfoto's verdwijnen dan vanzelf).
    ========================================================================== */
+@font-face { font-family: "Eluneya Display"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/eluneya-display.woff2") format("woff2"); }
 @font-face { font-family: "Italiana"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/italiana-latin-400-normal.woff2") format("woff2"); }
 :root {
   color-scheme: dark;
-  /* Titels: Italiana (OFL), het dichtst bij Giflika. Giflika mag pas gebruikt worden met een betaalde weblicentie. */
-  --serif: "Italiana", "Cormorant Garamond", "Times New Roman", serif;
+  /* Titels: Eluneya Display = Aboreto (OFL) met eigen H en vraagteken, zie src/maak_titelletter.py */
+  --serif: "Eluneya Display", "Italiana", "Cormorant Garamond", "Times New Roman", serif;
   --serif-italic: "Cormorant Garamond", "Times New Roman", serif;
   --white: #14100d;
   --cream: #1a1511;
@@ -143,7 +144,7 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 /* Mobiel: foto bovenaan met het gezicht in beeld, tekst eronder */
 @media (max-width: 899px) {
   .hero-media { bottom: 34%; }
-  .hero-media img { object-position: 27% 50%; }
+  .hero-media img { object-position: 50% 45%; }
   .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, #14100d 100%); }
   .hero::before { background: linear-gradient(180deg, rgba(20, 16, 13, .55) 0%, transparent 25%); }
   .hero { background: #14100d; }
@@ -175,7 +176,8 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 
 /* Foto begint onder de menubalk; bij de strandfoto's blijven de hoofden in beeld */
 .page-hero-media { top: var(--header-h); }
-.page-hero-media img:is([src*="journeys-strand"], [src*="binnen-strand"]) { object-position: 50% 0; }
+.page-hero-media img[src*="zee-samen"] { object-position: 50% 32%; }
+.page-hero-media img[src*="zee-liggend"] { object-position: 62% 40%; filter: brightness(1.25); }
 
 /* Season specials als drie rituelen */
 .women-note { max-width: 46rem; margin-bottom: clamp(48px, 7vw, 80px); padding-left: 24px; border-left: 1px solid var(--clay); font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.45; color: var(--charcoal); }
@@ -259,3 +261,51 @@ h1 em, h2 em, .mobile-menu a[aria-current="page"] { font-style: normal; }
 .pillar .num, .journey .num, .ritual .num, .journey .tagline, .step-title .n, .price-tag, .quote { font-family: var(--serif-italic); }
 .menu-item h3 { font-size: 1.6rem; }
 .menu-item .price { font-size: 1.45rem; }
+
+/* Startfoto: staande foto op ware grootte rechts in beeld (scherp), vloeiend overlopend in het donker */
+@media (min-width: 900px) {
+  .hero { background: radial-gradient(70% 80% at 30% 20%, #2a1f17 0%, #14100d 75%); }
+  .hero-media { left: auto; width: min(58%, 960px); }
+  .hero-media img { object-position: 50% 42%; }
+  .hero-media { -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .35) 16%, #000 42%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .35) 16%, #000 42%); }
+  .hero::before { background: linear-gradient(180deg, rgba(20, 16, 13, .5) 0%, transparent 22%, transparent 45%, rgba(20, 16, 13, .82) 84%, #14100d 100%); }
+}
+.media img[src*="hoofdmassage"] { filter: brightness(.72) saturate(.85); }
+.media img[src*="aida-portret"] { object-position: 40% 45%; }
+
+/* Titels: altijd hoofdletters (de tekst zelf blijft gewoon geschreven, ook voor schermlezers en Google) */
+h1, h2, h3, h4, .h-display, .h-section, .mobile-menu a:not(.btn), .promo-popup h2 { font-weight: 400; text-transform: uppercase; letter-spacing: -.065em; word-spacing: .1em; }
+h1, .h-display { font-size: clamp(1.75rem, 4.7vw, 4.1rem); line-height: 1.16; }
+h2, .h-section { line-height: 1.2; }
+.h-section { font-size: clamp(1.6rem, 3.7vw, 2.7rem); }
+.menu-item h3 { font-size: 1.25rem; }
+.offer-card h3 { font-size: 1.4rem; }
+.ritual h3 { font-size: 1.65rem; }
+/* Gewone zinnen, prijzen en logo blijven Italiana: de titelletter heeft alleen hoofdletters */
+.logo, .women-note, .price, .offer-card .from, .p-price, .cart-line .line-total, .sum-row.total { font-family: "Italiana", "Cormorant Garamond", serif; }
+h3, h4 { letter-spacing: -.02em; }
+@media (max-width: 350px) { h1, .h-display { font-size: 1.5rem; } }
+
+/* Goudstof dat de muis of vinger volgt (assets/js/stof.js zet .stof op <html> zolang het beweegt).
+   De donkere vlakken worden dan doorzichtig en de foto's lopen met een masker uit, zodat het stof erachter te zien is. */
+.stof-canvas { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.stof-knop { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.stof-knop:hover { color: var(--charcoal); }
+.stof { background: var(--white); }
+.stof body, .stof .hero, .stof .page-hero, .stof .page-hero.has-photo, .stof .bg-sand, .stof .bg-cream { background: transparent; }
+.stof .stof-canvas { display: block; }
+.stof .hero-media, .stof .page-hero-media { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.stof .hero-media { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 98%); mask-image: linear-gradient(180deg, #000 45%, transparent 98%); }
+.stof .hero-media::after { display: none; }
+.stof .page-hero-media { -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 98%); mask-image: linear-gradient(180deg, #000 35%, transparent 98%); }
+.stof .page-hero-media::after { background: linear-gradient(180deg, rgba(20, 16, 13, .45) 0%, rgba(20, 16, 13, .1) 35%); }
+.stof .pillars-bg { -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
+.stof .pillars-bg::after { background: rgba(20, 16, 13, .66); }
+@media (min-width: 900px) {
+  .stof .hero::before { background: linear-gradient(180deg, rgba(20, 16, 13, .5) 0%, transparent 22%); }
+  .stof .hero-media, .stof .page-hero-media { -webkit-mask-composite: source-in; mask-composite: intersect; clip-path: inset(0 0 0 4px); }
+  .stof .hero-media { --m: linear-gradient(90deg, transparent 2%, rgba(0, 0, 0, .35) 17%, #000 42%), linear-gradient(180deg, #000 48%, rgba(0, 0, 0, .35) 78%, transparent 97%); -webkit-mask-image: var(--m); mask-image: var(--m); }
+  .stof .page-hero-media { --m: linear-gradient(90deg, transparent 2%, rgba(0, 0, 0, .45) 38%, rgba(0, 0, 0, .9) 75%), linear-gradient(180deg, #000 60%, transparent 97%); -webkit-mask-image: var(--m); mask-image: var(--m); }
+  .stof .page-hero-media::after { display: none; }
+}
+.ritual-grid::before, .booking-layout::before { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }

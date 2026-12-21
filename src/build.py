@@ -96,17 +96,17 @@ CATEGORIES = [
         "intro": "Seizoensrituelen waarin lichaam, energie en rust samenkomen. Elk ritueel start op de trilplaat. Geldig in oktober, november en december.",
         "intro_en": "Seasonal rituals where body, energy and calm come together. Every ritual starts on the vibration plate. Available in October, November and December.",
         "items": [
-            {"slug": "melt-away", "name": "Melt Away", "duration": 45, "price": 55, "show_duration": True, "photo": "reset-kaars",
+            {"slug": "melt-away", "name": "Melt Away", "duration": 45, "price": 55, "show_duration": True, "photo": "cupping",
              "desc": "Een ontspannende rugmassage met cupping en hot stone terwijl je op de trilplaat ligt. Met wierook wordt je energie gereinigd, zodat je nervus vagus weer in balans komt.",
              "desc_en": "A relaxing back massage with cupping and hot stones while you lie on the vibration plate. Incense cleanses your energy to bring your vagus nerve back into balance.",
              "includes": ["Trilplaat", "Rugmassage", "Cupping", "Hotstone", "Energetische reset met wierook"],
              "includes_en": ["Vibration plate", "Back massage", "Cupping", "Hot stone", "Energetic reset with incense"]},
-            {"slug": "higher-self", "name": "Higher Self", "duration": 60, "price": 75, "show_duration": True, "photo": "massage-hoofd",
+            {"slug": "higher-self", "name": "Higher Self", "duration": 60, "price": 75, "show_duration": True, "photo": "facial-gelaat",
              "desc": "Een gelaatsverzorging en hoofdmassage terwijl je op de trilplaat ligt en je stress wegsmelt, ondersteund met aromatherapie en hartchakra-healing.",
              "desc_en": "Facial care and a head massage while you lie on the vibration plate and your stress melts away, supported by aromatherapy and heart chakra healing.",
              "includes": ["Trilplaat", "Gelaatsverzorging", "Hoofdmassage", "Hartchakra-healing", "Aromatherapie"],
              "includes_en": ["Vibration plate", "Facial care", "Head massage", "Heart chakra healing", "Aromatherapy"]},
-            {"slug": "go-within", "name": "Go Within", "duration": 75, "price": 95, "show_duration": True, "photo": "binnen-strand",
+            {"slug": "go-within", "name": "Go Within", "duration": 75, "price": 95, "show_duration": True, "photo": "zee-meditatie",
              "desc": "Een hoofd-, nek- en schoudermassage op de trilplaat, met aandacht voor je wortelchakra. Met meditatie, zelfreflectie en voetreflexologie vertraag je, keer je naar binnen en omarm je jezelf.",
              "desc_en": "A head, neck and shoulder massage on the vibration plate, with attention to your root chakra. Through meditation, self-reflection and foot reflexology you slow down, turn inward and embrace yourself.",
              "includes": ["Trilplaat", "Hoofd-, nek- en schoudermassage", "Voetreflexologie", "Wortelchakra-healing", "Meditatie & reflectie"],
@@ -256,7 +256,8 @@ def img(name, alt, sizes, w, h, cls="", eager=False):
 
 
 IMG = {  # naam: (breedte, hoogte) van de -lg-variant
-    "hero-strand": (1139, 733), "binnen-strand": (1095, 858), "journeys-strand": (1101, 853),
+    "zee-spiegel": (800, 1200), "zee-liggend": (1200, 800), "zee-samen": (800, 1200), "zee-meditatie": (800, 1200),
+    "aida-portret": (696, 1200), "cupping": (736, 1104), "facial-gelaat": (736, 981), "hoofdmassage": (800, 1200),   # van eluneya.be
     "geurbeleving": (1114, 1703), "massage-rug": (1200, 1493), "massage-hoofd": (1200, 1777),
     "facial-masker": (1200, 1795), "reset-kaars": (1200, 2187),
 }
@@ -466,7 +467,7 @@ def cta_band(title=None, text=None, btn_href="afspraak.html", btn=None, second=T
 # ---------------------------------------------------------------------------
 # 5. Dynamische blokken voor pagina's
 # ---------------------------------------------------------------------------
-MENU_PHOTOS = {"back-reset": "massage-rug", "facials": "facial-masker"}
+MENU_PHOTOS = {"back-reset": "massage-rug", "facials": "facial-masker", "head-massage": "hoofdmassage"}
 
 
 def services_menu():
@@ -591,6 +592,8 @@ def breadcrumb_ld(label, path):
 # Donker thema (assets/css/dark.css). False = de lichte versie.
 DARK = True
 THEME_COLOR = "#14100d" if DARK else "#ffffff"
+# Pagina's met goudstof op de achtergrond (assets/js/stof.js); boeken en juridische teksten blijven rustig.
+DUST_PAGES = {"index.html", "behandelingen.html", "journeys.html", "over.html", "contact.html"} if DARK else set()
 
 
 def page_url(path, lang):
@@ -613,13 +616,14 @@ def head(meta, path):
         ld += f'\n  <script type="application/ld+json">\n{block}\n  </script>'
     og_size = "" if meta.get("og_image") else '\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">'
     extra_css = "".join(f'\n  <link rel="stylesheet" href="{{BASE}}assets/css/{c}">' for c in meta.get("styles", []))
+    dust_js = '\n  <script src="{BASE}assets/js/stof.js" defer></script>' if path in DUST_PAGES else ""
     if DARK:
         extra_css += '\n  <link rel="stylesheet" href="{BASE}assets/css/dark.css" media="screen">'
     cart_js = '\n  <script src="{BASE}assets/js/cart.js" defer></script>' if shop_on() else ""
     preload_img = ""
     if meta.get("preload_hero"):
-        preload_img = ('\n  <link rel="preload" as="image" href="{BASE}assets/img/hero-strand-lg.webp" '
-                       'imagesrcset="{BASE}assets/img/hero-strand-sm.webp 640w, {BASE}assets/img/hero-strand-lg.webp 1139w" imagesizes="100vw" fetchpriority="high">')
+        preload_img = ('\n  <link rel="preload" as="image" href="{BASE}assets/img/zee-spiegel-lg.webp" '
+                       'imagesrcset="{BASE}assets/img/zee-spiegel-sm.webp 640w, {BASE}assets/img/zee-spiegel-lg.webp 800w" imagesizes="(min-width: 900px) min(58vw, 960px), 100vw" fetchpriority="high">')
     return f"""<!doctype html>
 <html lang="{L('nl-BE', 'en')}">
 <head>
@@ -647,13 +651,13 @@ def head(meta, path):
   <link rel="manifest" href="{{BASE}}site.webmanifest">
 
   <link rel="preload" href="{{BASE}}assets/fonts/poppins-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{BASE}}assets/fonts/{"italiana" if DARK else "cormorant-garamond"}-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{preload_img}
+  <link rel="preload" href="{{BASE}}assets/fonts/{"eluneya-display" if DARK else "cormorant-garamond-latin-400-normal"}.woff2" as="font" type="font/woff2" crossorigin>{preload_img}
   <link rel="stylesheet" href="{{BASE}}assets/css/style.css">{extra_css}
   <script>document.documentElement.classList.add('js');</script>
   <script src="{{BASE}}assets/js/main.js" defer></script>
   <script src="{{BASE}}assets/js/config.js" defer></script>
   <script src="{{BASE}}assets/js/services.js" defer></script>
-  <script src="{{BASE}}assets/js/promotions.js" defer></script>{cart_js}{meta.get('extra_head', '')}{ld}
+  <script src="{{BASE}}assets/js/promotions.js" defer></script>{dust_js}{cart_js}{meta.get('extra_head', '')}{ld}
 </head>"""
 
 
