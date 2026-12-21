@@ -85,7 +85,8 @@ h1 em, h2 em { font-style: italic; color: var(--clay); }
 /* Pijlers op een foto, gescheiden door fijne lijnen */
 .pillars-photo { position: relative; isolation: isolate; overflow: hidden; }
 .pillars-bg { display: block; position: absolute; inset: 0; z-index: -1; }
-.pillars-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; opacity: .75; }
+.pillars-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: .85; }
+.pillars-photo .section-head { margin-bottom: clamp(150px, 19vw, 300px); }   /* plaats voor de foto tussen titel en vakken */
 .pillars-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--white) 0%, rgba(20, 16, 13, .62) 30%, rgba(20, 16, 13, .72) 70%, var(--white) 100%); }
 .pillars-photo .pillar p { color: #d6cabc; }
 @media (min-width: 800px) {
@@ -302,7 +303,9 @@ h3, h4 { letter-spacing: -.02em; }
 .stof .page-hero-media { -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 98%); mask-image: linear-gradient(180deg, #000 35%, transparent 98%); }
 .stof .page-hero-media::after { background: linear-gradient(180deg, rgba(20, 16, 13, .45) 0%, rgba(20, 16, 13, .1) 35%); }
 .stof .pillars-bg { -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
-.stof .pillars-bg::after { background: rgba(20, 16, 13, .66); }
+.stof .pillars-bg::after { background: rgba(20, 16, 13, .36); }
+@media (min-width: 800px) and (max-width: 1199px) { .pillars-bg { bottom: auto; height: 680px; } }
+@media (max-width: 799px) { .pillars-bg { bottom: auto; height: 480px; } .pillars-bg img { object-position: 38% 50%; } }   /* gsm: enkel achter de titel, anders wordt de foto sterk uitvergroot */
 @media (min-width: 900px) {
   .stof .hero::before { background: linear-gradient(180deg, rgba(20, 16, 13, .5) 0%, transparent 22%); }
   .stof .hero-media, .stof .page-hero-media { -webkit-mask-composite: source-in; mask-composite: intersect; clip-path: inset(0 0 0 4px); }
