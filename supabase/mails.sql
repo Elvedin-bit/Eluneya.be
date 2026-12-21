@@ -1,19 +1,21 @@
 -- =============================================================================
--- Eluneya — e-mails bij afspraken: bevestiging bij boeken + herinnering de dag vooraf.
--- Uit te voeren NA schema.sql. Veilig om opnieuw uit te voeren (idempotent).
--- Verwijdert niets en wijzigt geen bestaande gegevens (enkel nieuwe kolommen met standaardwaarde).
+-- Eluneya — e-mails bij afspraken: melding aan Aida, bevestiging bij boeken, herinnering de dag vooraf.
+-- Uit te voeren NA schema.sql en beveiliging.sql (kolom via_site). Veilig om opnieuw uit te voeren.
+-- Verwijdert niets en wijzigt geen bestaande gegevens (enkel nieuwe kolommen).
 --
 -- Hoe het werkt:
---   * Nieuwe afspraak (bookings INSERT, status 'bevestigd', met e-mailadres)
+--   * Nieuwe afspraak (online, of met e-mailadres)
 --       → trigger → pg_net → Edge Function booking-mails {"type":"confirm","id":…}
 --   * Elke ochtend 08:00 UTC (09:00 winter / 10:00 zomer in België)
 --       → pg_cron → Edge Function booking-mails {"type":"reminders"}
---   * De functie zet confirm_sent_at / reminder_sent_at, zodat niemand een mail twee keer krijgt.
+--   * De functie zet notify_sent_at / confirm_sent_at / reminder_sent_at, zodat niemand een mail twee keer krijgt.
+--   * Zonder eigen domein in Resend stuurt de functie enkel de melding aan Aida.
 --
--- Zolang de twee vault-geheimen hieronder ontbreken, gebeurt er niets: boeken werkt gewoon,
--- er vertrekt alleen geen mail. Instellen (eenmalig, SQL Editor, waarden NIET in git zetten):
+-- Dit script maakt zelf een willekeurig geheim in de vault; niemand hoeft dat te zien of over te typen.
+-- Zolang het adres van de functie niet in de vault staat, gebeurt er niets en werkt boeken gewoon. Aanzetten:
 --   select vault.create_secret('https://jdfcheqimbxffxldedey.supabase.co/functions/v1/booking-mails', 'mail_function_url');
---   select vault.create_secret('<zelfde lange willekeurige tekst als MAIL_SECRET van de functie>', 'mail_secret');
+-- Uitzetten:
+--   delete from vault.secrets where name = 'mail_function_url';
 -- =============================================================================
 
 create extension if not exists pg_net;
@@ -21,6 +23,7 @@ create extension if not exists pg_cron;
 
 -- ------------------------------------------------------------------ kolommen ---
 alter table public.bookings add column if not exists lang text not null default 'nl';
+alter table public.bookings add column if not exists notify_sent_at   timestamptz;
 alter table public.bookings add column if not exists confirm_sent_at  timestamptz;
 alter table public.bookings add column if not exists reminder_sent_at timestamptz;
 do $$ begin
@@ -44,6 +47,20 @@ create trigger bookings_set_lang before insert on public.bookings
   for each row execute function public._bookings_set_lang();
 
 -- ------------------------------------------------------------------ oproep ---
+do $$ begin
+  if not exists (select 1 from vault.secrets where name = 'mail_secret') then
+    perform vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'mail_secret');
+  end if;
+end $$;
+
+-- De functie laat hiermee nagaan of een oproep echt van deze database komt.
+create or replace function public._mail_secret_ok(p text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from vault.decrypted_secrets where name = 'mail_secret' and decrypted_secret = p);
+$$;
+revoke all on function public._mail_secret_ok(text) from public, anon, authenticated;
+grant execute on function public._mail_secret_ok(text) to service_role;
+
 -- Roept de Edge Function aan met het geheim uit de vault. Faalt nooit hard: een mailprobleem
 -- mag een boeking nooit tegenhouden.
 create or replace function public._mail_call(payload jsonb)
@@ -69,7 +86,7 @@ revoke all on function public._mail_call(jsonb) from public, anon, authenticated
 create or replace function public._bookings_mail_confirm()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if new.status = 'bevestigd' and new.client_email is not null and new.confirm_sent_at is null then
+  if new.status = 'bevestigd' and (new.via_site or new.client_email is not null) then
     perform public._mail_call(jsonb_build_object('type', 'confirm', 'id', new.id));
   end if;
   return null;

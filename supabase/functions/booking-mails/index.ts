@@ -1,23 +1,28 @@
 // =============================================================================
 // Eluneya — e-mails bij afspraken (Supabase Edge Function "booking-mails")
 //
-//   * {"type":"confirm","id":"<booking-uuid>"}  → bevestiging naar de klant + melding naar Aida.
+//   * {"type":"confirm","id":"<booking-uuid>"}  → melding naar Aida (enkel bij een online boeking)
+//     + bevestiging naar de klant (zodra er een eigen domein is).
 //     Wordt aangeroepen door een databasetrigger bij elke nieuwe afspraak (supabase/mails.sql).
 //   * {"type":"reminders"}                      → herinnering naar elke klant met een afspraak morgen.
 //     Wordt elke ochtend aangeroepen door een geplande taak (pg_cron, supabase/mails.sql).
 //
-// Elke mail gaat hoogstens één keer weg: de functie zet eerst confirm_sent_at / reminder_sent_at
+// Zonder eigen domein vertrekt alles van onboarding@resend.dev. Resend levert dan enkel af op het adres
+// van het Resend-account zelf (Aida). Mails naar klanten blijven daarom uit tot MAIL_FROM een eigen domein heeft.
+//
+// Elke mail gaat hoogstens één keer weg: de functie zet eerst notify_sent_at / confirm_sent_at / reminder_sent_at
 // en verstuurt pas daarna. Lukt het versturen niet, dan wordt het tijdstip teruggezet.
 // De taal van de mail volgt de kolom bookings.lang ('nl' of 'en').
 //
 // Secrets (Supabase → Edge Functions → Secrets):
 //   RESEND_API_KEY  re_...                                   (verplicht)
-//   MAIL_FROM       Eluneya <afspraken@eluneya.be>           (verplicht, domein geverifieerd in Resend)
-//   MAIL_SECRET     lange willekeurige tekst, dezelfde als in de vault (verplicht)
-//   NOTIFY_TO       e-mailadres van Aida voor meldingen      (optioneel; leeg = geen melding)
-//   SITE_URL        https://www.eluneya.be                   (optioneel)
+//   NOTIFY_TO       e-mailadres van Aida voor meldingen      (leeg = geen melding)
+//   MAIL_FROM       Eluneya <afspraken@eluneya.be>           (pas als het domein geverifieerd is in Resend)
+//   SITE_URL        https://www.eluneya.be                   (pas na de overstap van het domein)
+// Het geheim waarmee de database zich bekendmaakt (x-mail-secret) staat enkel in de vault van de database;
+// de functie laat het daar controleren (_mail_secret_ok).
 // SUPABASE_URL en SUPABASE_SERVICE_ROLE_KEY zet Supabase zelf.
-// Uitrollen zonder JWT-controle (de functie controleert zelf MAIL_SECRET):
+// Uitrollen zonder JWT-controle (de functie controleert zelf het geheim):
 //   supabase functions deploy booking-mails --no-verify-jwt
 // =============================================================================
 
@@ -41,6 +46,10 @@ type Booking = {
 };
 
 const env = (k: string) => Deno.env.get(k) ?? "";
+const TEST_FROM = "Eluneya <onboarding@resend.dev>";
+const from = () => env("MAIL_FROM") || TEST_FROM;
+const clientMails = () => !/@resend\.dev\b/i.test(from());   // klanten mailen kan pas met een eigen domein
+const site = () => (env("SITE_URL") || "https://eluneya-be.netlify.app").replace(/\/+$/, "");
 
 // ---------------------------------------------------------------- vaste gegevens ---
 const BIZ = {
@@ -77,15 +86,14 @@ export function tomorrowBrussels(now = new Date()) {
 
 // ---------------------------------------------------------------- mailteksten ---
 function layout(lang: Lang, title: string, body: string) {
-  const site = env("SITE_URL") || "https://www.eluneya.be";
-  return `<!doctype html><html lang="${lang === "en" ? "en" : "nl-BE"}"><body style="margin:0;background:#f6f2ec;font-family:Helvetica,Arial,sans-serif;color:#2b2724">
+  return `<!doctype html><html lang="${lang === "en" ? "en" : "nl-BE"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#f6f2ec;font-family:Helvetica,Arial,sans-serif;color:#2b2724">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:6px">
 <tr><td style="padding:32px 32px 8px;font-family:Georgia,serif;font-size:22px;letter-spacing:.3em">ELUNEYA</td></tr>
 <tr><td style="padding:8px 32px 0;font-family:Georgia,serif;font-size:24px">${esc(title)}</td></tr>
 <tr><td style="padding:16px 32px 32px;font-size:15px;line-height:1.6">${body}</td></tr>
 <tr><td style="padding:20px 32px;border-top:1px solid #eee5da;font-size:12px;color:#6e655b">
-Eluneya · ${esc(BIZ.address)} · <a href="tel:${BIZ.phoneE164}" style="color:#6e655b">${BIZ.phone}</a> · <a href="${site}${lang === "en" ? "/en/" : "/"}" style="color:#6e655b">${site.replace(/^https?:\/\//, "")}</a>
+Eluneya · ${esc(BIZ.address)} · <a href="tel:${BIZ.phoneE164}" style="color:#6e655b">${BIZ.phone}</a> · <a href="${site()}${lang === "en" ? "/en/" : "/"}" style="color:#6e655b">${site().replace(/^https?:\/\//, "")}</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -132,22 +140,23 @@ ${details(b, lang)}
   return { subject, html: layout(lang, t(lang, "Tot morgen", "See you tomorrow"), body) };
 }
 
+// Bewust kort: e-mail, telefoon en opmerking (waar iets over gezondheid in kan staan) blijven in de beveiligde admin.
 export function notifyMail(b: Booking) {
+  const start = b.start_time.slice(0, 5);
   const rows: [string, string][] = [
+    ["Wie", b.client_name],
     ["Behandeling", b.service_name],
-    ["Wanneer", `${dateText(b.booking_date, "nl")}, ${b.start_time.slice(0, 5)} – ${b.end_time.slice(0, 5)}`],
+    ["Wanneer", `${dateText(b.booking_date, "nl")}, ${start} – ${b.end_time.slice(0, 5)}`],
     ["Prijs", price(b.price_eur, "nl")],
-    ["Naam", b.client_name],
-    ["E-mail", b.client_email ?? "—"],
-    ["Telefoon", b.client_phone ?? "—"],
-    ["Opmerking", b.notes ?? "—"],
-    ["Taal", b.lang === "en" ? "Engels" : "Nederlands"],
   ];
+  if (b.lang === "en") rows.push(["Taal", "Engels"]);
+  const note = (b.notes ?? "").replace(/^\[Engelstalig\]\s*/, "").trim();
   const html = layout("nl", "Nieuwe afspraak",
     `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px">` +
     rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#6e655b;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join("") +
-    `</table>`);
-  return { subject: `Nieuwe afspraak: ${b.service_name} — ${dateText(b.booking_date, "nl")} ${b.start_time.slice(0, 5)}`, html };
+    `</table>` + (note ? `<p>De klant liet een opmerking na. Die lees je in je agenda.</p>` : "") +
+    `<p style="margin:24px 0 0"><a href="${site()}/admin.html" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#2b2724;color:#ffffff;text-decoration:none">Open je agenda</a></p>`);
+  return { subject: `Nieuwe afspraak: ${b.client_name}, ${dateText(b.booking_date, "nl")} om ${start}`, html };
 }
 
 // ---------------------------------------------------------------- database & Resend ---
@@ -164,8 +173,8 @@ async function db(path: string, init: RequestInit = {}) {
 }
 
 // Zet het tijdstip enkel als het nog leeg was; geeft de afspraak terug als deze aanroep hem "claimde".
-async function claim(id: string, col: "confirm_sent_at" | "reminder_sent_at"): Promise<Booking | null> {
-  const rows = await db(`bookings?id=eq.${encodeURIComponent(id)}&${col}=is.null&status=eq.bevestigd&select=${COLS}`, {
+async function claim(id: string, col: "notify_sent_at" | "confirm_sent_at" | "reminder_sent_at", extra = ""): Promise<Booking | null> {
+  const rows = await db(`bookings?id=eq.${encodeURIComponent(id)}&${col}=is.null&status=eq.bevestigd${extra}&select=${COLS}`, {
     method: "PATCH", body: JSON.stringify({ [col]: new Date().toISOString() }),
   });
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
@@ -178,25 +187,33 @@ async function send(to: string, mail: { subject: string; html: string }, replyTo
   const res = await fetch((env("RESEND_API_URL") || "https://api.resend.com") + "/emails", {   // RESEND_API_URL: enkel voor tests
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env("MAIL_FROM"), to: [to], subject: mail.subject, html: mail.html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({ from: from(), to: [to], subject: mail.subject, html: mail.html, ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
 async function confirm(id: string) {
-  const b = await claim(id, "confirm_sent_at");
-  if (!b) return { sent: 0, note: "al verstuurd, geannuleerd of onbekend" };
-  let sent = 0;
-  try {
-    if (b.client_email) { await send(b.client_email, confirmMail(b), env("NOTIFY_TO") || undefined); sent++; }
-  } catch (e) { await unclaim(b.id, "confirm_sent_at"); throw e; }
+  let sent = 0, failed = 0;
+  // Melding aan Aida: enkel voor online boekingen; wat ze zelf in de agenda zet, weet ze al.
   if (env("NOTIFY_TO")) {
-    try { await send(env("NOTIFY_TO"), notifyMail(b), b.client_email ?? undefined); sent++; } catch (e) { console.error("melding aan Aida mislukt", e); }
+    const b = await claim(id, "notify_sent_at", "&via_site=is.true");
+    if (b) {
+      try { await send(env("NOTIFY_TO"), notifyMail(b)); sent++; }
+      catch (e) { failed++; console.error("melding aan Aida mislukt", e); await unclaim(id, "notify_sent_at"); }
+    }
   }
-  return { sent };
+  if (clientMails()) {
+    const b = await claim(id, "confirm_sent_at", "&client_email=not.is.null");
+    if (b?.client_email) {
+      try { await send(b.client_email, confirmMail(b), env("NOTIFY_TO") || undefined); sent++; }
+      catch (e) { failed++; console.error("bevestiging mislukt", e); await unclaim(id, "confirm_sent_at"); }
+    }
+  }
+  return { sent, failed };
 }
 
 async function reminders() {
+  if (!clientMails()) return { sent: 0, failed: 0, note: "nog geen eigen domein" };
   const day = tomorrowBrussels();
   const list: { id: string }[] = await db(`bookings?select=id&booking_date=eq.${day}&status=eq.bevestigd&client_email=not.is.null&reminder_sent_at=is.null`);
   let sent = 0, failed = 0;
@@ -211,8 +228,11 @@ async function reminders() {
 
 export async function handle(req: Request): Promise<Response> {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  if (!env("MAIL_SECRET") || req.headers.get("x-mail-secret") !== env("MAIL_SECRET")) return new Response("Unauthorized", { status: 401 });
-  if (!env("RESEND_API_KEY") || !env("MAIL_FROM")) return new Response("Mail niet ingesteld", { status: 503 });
+  const secret = req.headers.get("x-mail-secret") ?? "";
+  if (!/^[0-9a-f]{64}$/.test(secret)) return new Response("Unauthorized", { status: 401 });
+  const known = await db("rpc/_mail_secret_ok", { method: "POST", body: JSON.stringify({ p: secret }) }).catch((e) => { console.error(e); return false; });
+  if (known !== true) return new Response("Unauthorized", { status: 401 });
+  if (!env("RESEND_API_KEY")) return new Response("Mail niet ingesteld", { status: 503 });
   const p = await req.json().catch(() => null);
   try {
     if (p?.type === "confirm" && typeof p.id === "string" && /^[0-9a-f-]{36}$/i.test(p.id)) return Response.json(await confirm(p.id));

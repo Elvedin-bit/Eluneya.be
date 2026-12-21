@@ -39,28 +39,29 @@ Vraag tegelijk na:
 ## Stap 2 — Mails activeren (kan meteen na stap 1, ook vóór de domeinwissel)
 
 Alles staat klaar in de repo:
-- `supabase/functions/booking-mails/index.ts`: de functie die de bevestiging en de herinnering verstuurt (NL en EN).
-- `supabase/mails.sql`: de kolommen, de trigger bij een nieuwe afspraak en de dagelijkse taak om 08:00 UTC (09:00 in de winter, 10:00 in de zomer).
-- Getest met `cd test/e2e && node check_mails.mjs` (21 controles). Een voorbeeld van de mails: `voorbeeld/mails.html` (lokaal, niet in git).
+- `supabase/functions/booking-mails/index.ts`: melding aan Aida, bevestiging en herinnering voor de klant (NL en EN).
+- `supabase/mails.sql`: de kolommen, het geheim, de trigger bij een nieuwe afspraak en de dagelijkse taak om 08:00 UTC.
+- Getest met `cd test/e2e && node check_mails.mjs`.
 
-0. Zet in `src/pages/privacy.html` en `src/pages/en/privacy.html` de Resend-regel terug (staat in commentaar), vermeld de herinnering weer bij "Waarom" en bouw opnieuw.
-1. Resend → **API keys → Create**, rechten *Sending access*, domein `eluneya.be`. De sleutel niet in chat of git zetten.
-2. Supabase → Edge Functions → **Secrets**:
-   - `RESEND_API_KEY` = de sleutel uit stap 1
-   - `MAIL_FROM` = `Eluneya <afspraken@eluneya.be>`
-   - `MAIL_SECRET` = een lange willekeurige tekst (bv. 40 tekens)
-   - `NOTIFY_TO` = `eluneya.aida@gmail.com` (melding bij elke nieuwe afspraak; leeg laten = geen melding)
-   - `SITE_URL` = `https://eluneya-be.netlify.app` (na stap 3: `https://www.eluneya.be`)
-3. Functie uitrollen **zonder JWT-controle** (de functie controleert zelf `MAIL_SECRET`): `booking-mails`. Claude kan dit doen na akkoord.
-4. `supabase/mails.sql` uitvoeren op de productiedatabase. Claude kan dit doen na akkoord. Het script verwijdert niets en is veilig om opnieuw uit te voeren.
-5. In de SQL Editor de twee geheimen in de vault zetten (waarden zelf invullen):
-   ```sql
-   select vault.create_secret('https://jdfcheqimbxffxldedey.supabase.co/functions/v1/booking-mails', 'mail_function_url');
-   select vault.create_secret('<dezelfde waarde als MAIL_SECRET>', 'mail_secret');
-   ```
-6. Test: boek een afspraak op de website met je eigen e-mailadres, controleer de bevestiging, en annuleer daarna in de admin.
+### 2a — Melding aan Aida (kan zonder domein)
 
-Zolang stap 5 niet gebeurd is, verstuurt de database niets: boeken blijft gewoon werken.
+Zonder eigen domein levert Resend enkel af op het adres van het Resend-account zelf, dus dat van Aida.
+
+1. Push de privacytekst (Resend en Gmail staan erin).
+2. Resend (account van Aida) → **API keys → Create**, rechten *Sending access*. De sleutel niet in chat of git zetten.
+3. Supabase → Edge Functions → **Secrets**: `RESEND_API_KEY` = die sleutel, `NOTIFY_TO` = het adres van het Resend-account.
+4. `supabase/mails.sql` uitvoeren (na `beveiliging.sql`). Het script maakt zelf het geheim aan.
+5. Functie `booking-mails` uitrollen **zonder JWT-controle** (de functie laat het geheim zelf controleren).
+6. Aanzetten: `select vault.create_secret('https://jdfcheqimbxffxldedey.supabase.co/functions/v1/booking-mails', 'mail_function_url');`
+7. Test: boek online een afspraak, kijk of de melding aankomt (ook in Spam) en annuleer ze in de admin.
+
+Uitzetten: `delete from vault.secrets where name = 'mail_function_url';`. Boeken blijft altijd werken.
+
+### 2b — Bevestiging en herinnering voor klanten (na stap 1)
+
+1. Zet in `src/pages/privacy.html` en `src/pages/en/privacy.html` de Resend-regel uit commentaar, vermeld de herinnering bij "Waarom" en bouw opnieuw.
+2. Secret `MAIL_FROM` = `Eluneya <afspraken@eluneya.be>`. Vanaf dan vertrekken ook de mails naar klanten.
+3. Test met een eigen e-mailadres.
 
 ## Stap 3 — Website overzetten naar eluneya.be
 
